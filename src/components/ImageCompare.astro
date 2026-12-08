@@ -1,0 +1,41 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { resolveCompareLabels } from '../lib/image-components.mjs';
+
+export interface CompareItem {
+  src: ImageMetadata | string;
+  alt: string;
+  label?: string;
+}
+
+export interface Props {
+  before: CompareItem;
+  after: CompareItem;
+  loading?: 'lazy' | 'eager';
+}
+
+const { before, after, loading = 'lazy' } = Astro.props;
+const [beforeLabel, afterLabel] = resolveCompareLabels(before.label, after.label);
+const entries = [
+  { item: before, label: beforeLabel },
+  { item: after, label: afterLabel },
+];
+---
+
+<div class="image-compare">
+  {entries.map(({ item, label }) => (
+    <figure class="image-compare__item">
+      {typeof item.src === 'string' ? (
+        <img src={item.src} alt={item.alt} loading={loading} decoding="async" />
+      ) : (
+        <Image src={item.src} alt={item.alt} loading={loading} />
+      )}
+      <figcaption class="image-caption">{label}</figcaption>
+    </figure>
+  ))}
+</div>
+
+<script>
+  import '../lib/lightbox';
+</script>

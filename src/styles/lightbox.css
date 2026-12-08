@@ -1,4 +1,24 @@
-/* 灯箱的减少动效规则；保留 animationend 以完成关闭清理。 */
+/* 灯箱说明栏配色与减少动效规则；保留 animationend 以完成关闭清理。
+   glightbox.min.css 按需动态载入，选择器前缀 html 以保证稳定覆盖默认配色。 */
+
+html .glightbox-clean .gslide-description {
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+
+html .glightbox-clean .gdesc-inner {
+  padding: var(--space-3) var(--space-4);
+}
+
+html .glightbox-clean .gslide-desc {
+  margin: 0;
+  text-align: center;
+  font-family: var(--sans);
+  font-size: var(--fs-caption);
+  line-height: var(--leading-ui);
+  color: var(--text);
+}
+
 /* 系统设置了减少动效：关掉平滑滚动与主题切换过渡 */
 
 @media (prefers-reduced-motion: reduce) {

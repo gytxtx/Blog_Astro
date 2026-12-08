@@ -64,6 +64,7 @@ export function excerpt(post: Post, max = 100): string {
     // 标题行不进摘要（如「## 起因」）
     .replace(/^#{1,6}\s.*$/gm, ' ')
     .replace(/<[^>]+>/g, ' ')
+    .replace(/^:{3,}.*$/gm, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     // 只剥 Markdown 记号；正文里的 2025-12-25、snake_case 之类保留

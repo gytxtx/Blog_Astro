@@ -1,0 +1,28 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+// 样式统一从 styles/global.css（image-components.css）进入，组件不再各自导入。
+export interface Props {
+  src: ImageMetadata | string;
+  alt: string;
+  caption?: string;
+  loading?: 'lazy' | 'eager';
+}
+
+const { src, alt, caption, loading = 'lazy' } = Astro.props;
+const text = caption?.trim() ?? '';
+---
+
+<figure class="image-figure">
+  {typeof src === 'string' ? (
+    <img src={src} alt={alt} loading={loading} decoding="async" />
+  ) : (
+    <Image src={src} alt={alt} loading={loading} />
+  )}
+  {text && <figcaption class="image-caption">{text}</figcaption>}
+</figure>
+
+<script>
+  import '../lib/lightbox';
+</script>

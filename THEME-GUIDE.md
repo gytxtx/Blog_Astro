@@ -18,8 +18,9 @@
 | `src/styles/post-list.css` / `archives.css` | 索引统计与紧凑列表；归档、分类、标签的分组和导航呈现 |
 | `src/styles/post.css` / `toc.css` / `comments.css` | 文章布局与上下篇；宽屏侧栏与窄屏顶栏目录；评论状态与备用入口 |
 | `src/styles/prose.css` | Markdown 正文及代码块；渲染节点不带 Astro 作用域，因此保持全局样式 |
-| `src/styles/transitions.css` / `lightbox.css` | 文档级过渡与进度条；灯箱减少动效规则 |
+| `src/styles/transitions.css` / `lightbox.css` | 文档级过渡与进度条；灯箱说明栏与减少动效规则 |
 | `src/styles/cards.css` | 正文、仓库、友链卡片的共享表面；各类型文件只管自身内容布局 |
+| `src/styles/image-components.css` | 单图图框、多图画廊、前后对比的共享样式（供 Markdown 与 Astro 组件共用） |
 | `src/layouts/Base.astro` | HTML 骨架、SEO 元数据、字体、首帧主题脚本与 ClientRouter 挂载 |
 | `src/layouts/Post.astro` | 文章页布局（元信息、上下篇、评论挂载点） |
 | `src/layouts/Prose.astro` | about/links 等纯文页布局 |

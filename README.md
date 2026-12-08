@@ -150,6 +150,64 @@ import GitHubRepoCard from '../components/GitHubRepoCard.astro';
 请求失败、仓库不存在或触发限流时保留原卡片，不显示虚假的零统计，也不影响构建。
 `fetchMetadata={false}` 可关闭自动获取，完全使用手动填写的数据。构建不请求 GitHub API，无需 Token。
 
+## 图片展示组件
+
+站点提供三类图片展示能力，所有图片均带 1px 细边框（`var(--border)`）与 6px 圆角，图注／对比标签统一居中位于图片下方，并共用整页 GLightbox 灯箱队列（图注自动同步至灯箱说明）。
+
+### 单图图框（Markdown 原生语法）
+
+在 `.md` 中将普通图片独占一段即可，无需额外指令：
+
+```markdown
+![测试图片](./image.jpg "相应的描述")
+
+![纯白背景的小截图](./small.png)
+```
+
+- 保持原比例居中，不强行放大原图，并对过高竖图自动限制最大高度。
+- `title` 显示为下方居中图注；省略 `title` 时不显示图注。行内混排图片保持原样。
+
+### 多图网格画廊（`:::gallery`）
+
+```markdown
+:::gallery{ratio=16/9}
+![步骤 1](./step-1.png "第一步：导出资源")
+![步骤 2](./step-2.png "第二步：导入预览")
+:::
+```
+
+- 容器内只放图片（支持直接换行、空行分段或无序列表），至少 2 张，每张图的 `title` 作为单图图注。
+- 列数自动按张数排布（2 张→2 列、3 张→3 列、4 张→2×2、5 张及以上→3 列），可选 `columns=2` 或 `columns=3` 手动覆盖；宽度 ≤640px 收为 2 列，≤480px 收为 1 列。
+- `ratio` 默认 `4/3` 居中裁切（点开灯箱看完整原图），可选 `4/3`、`16/9`、`1/1`、`3/4`、`auto`（保留原比例不裁切）。
+
+### 前后对比（`:::compare`）
+
+```markdown
+:::compare
+![优化前图片](./image_site-before.png "优化前")
+![优化后图片](./image_site-after.png "优化后")
+:::
+```
+
+- 容器内固定放 2 张图片，桌面端左右并排，≤640px 自动上下堆叠，完整保留画面不裁切。
+- 对比标签优先取每张图片的 `title`，省略时默认回退为「对比前」与「对比后」。
+
+### Astro 组件复用
+
+独立 `.astro` 页面可直接复用对应的三个组件（`src` 支持本地 `ImageMetadata` 或字符串 URL）：
+
+```astro
+---
+import ImageFigure from '../components/ImageFigure.astro';
+import ImageGallery from '../components/ImageGallery.astro';
+import ImageCompare from '../components/ImageCompare.astro';
+---
+
+<ImageFigure src={photo} alt="示意" caption="下方图注" />
+<ImageGallery items={[{ src: a, alt: '图一', caption: '说明' }, { src: b, alt: '图二' }]} ratio="4/3" />
+<ImageCompare before={{ src: oldImg, alt: '旧图', label: '优化前' }} after={{ src: newImg, alt: '新图', label: '优化后' }} />
+```
+
 ## 文章分类
 
 每篇文章按主要内容选择一个分类；具体产品、平台、语言或系列用 `tags` 标记。

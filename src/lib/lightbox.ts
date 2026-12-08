@@ -1,5 +1,22 @@
-// glightbox 图片灯箱：正文图片自动包一层链接（等价于 Material 的 glightbox 插件）
+// glightbox 图片灯箱：正文图片与图片展示组件自动包一层链接并共享整页队列
 import type { TransitionBeforePreparationEvent } from 'astro:transitions/client';
+
+const LIGHTBOX_IMAGE_SELECTOR = [
+  '.prose > img',
+  '.prose p > img',
+  '.image-figure > img',
+  '.image-gallery__item > img',
+  '.image-compare__item > img',
+].join(', ');
+
+const escaped: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (ch) => escaped[ch]);
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const lightboxEffects = () => ({
@@ -41,22 +58,28 @@ reducedMotion.addEventListener('change', () => {
 });
 
 document.addEventListener('astro:page-load', async () => {
-  document.querySelectorAll<HTMLImageElement>('.post-main .prose > img, .post-main .prose p > img').forEach((img, index) => {
+  document.querySelectorAll<HTMLImageElement>(LIGHTBOX_IMAGE_SELECTOR).forEach((img, index) => {
     if (img.closest('a')) return;
+    const figure = img.closest('figure');
+    const caption = figure?.querySelector(':scope > figcaption')?.textContent?.trim() || img.title.trim();
+    const label = img.alt.trim() || caption || `图片 ${index + 1}`;
     const a = document.createElement('a');
-    const description = img.alt.trim() || img.title.trim() || `图片 ${index + 1}`;
     a.href = img.src;
     a.className = 'glightbox';
     a.setAttribute('data-gallery', 'post');
-    a.setAttribute('aria-label', `查看大图：${description}`);
+    a.setAttribute('aria-label', `查看大图：${label}`);
     // 触发节点是链接，GLightbox 不会自动继承子图片的 alt。
-    a.dataset.alt = description;
+    a.dataset.alt = label;
+    if (caption) a.dataset.description = escapeHtml(caption);
     img.replaceWith(a);
     a.appendChild(img);
   });
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.glightbox')];
   if (!links.length) return;
-  const { default: GLightbox } = await import('glightbox');
+  const [{ default: GLightbox }] = await Promise.all([
+    import('glightbox'),
+    import('glightbox/dist/css/glightbox.min.css'),
+  ]);
   // 等模块期间可能已经换页；新文档会自己再执行一次，旧文档不再挂载。
   if (!links[0]?.isConnected) return;
   const instance = GLightbox({

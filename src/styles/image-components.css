@@ -1,0 +1,171 @@
+/* 图片展示组件（单图图框、多图画廊、前后对比）：供 Markdown 与 Astro 组件共用。 */
+
+.image-caption {
+  margin-top: var(--space-2);
+  text-align: center;
+  font-size: var(--fs-caption);
+  line-height: var(--leading-ui);
+  color: var(--muted);
+}
+
+/* 单图图框：原比例居中、不放大原图、自动限制过高竖图，配 1px 细边框。 */
+.image-figure {
+  margin: var(--space-6) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.image-figure > a.glightbox {
+  display: block;
+  max-width: 100%;
+  line-height: 0;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+}
+
+.prose .image-figure img,
+.image-figure img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(70vh, 36rem);
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+/* 多图网格画廊：默认按张数分列（2/3/2×2/3），默认 4:3 裁切，可切换 ratio。 */
+.image-gallery {
+  --gallery-columns: 2;
+  --gallery-ratio: 4 / 3;
+  display: grid;
+  grid-template-columns: repeat(var(--gallery-columns), minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-6) 0;
+  align-items: start;
+}
+
+.image-gallery[data-columns='2'] {
+  --gallery-columns: 2;
+}
+
+.image-gallery[data-columns='3'] {
+  --gallery-columns: 3;
+}
+
+.image-gallery[data-ratio='4/3'] {
+  --gallery-ratio: 4 / 3;
+}
+
+.image-gallery[data-ratio='16/9'] {
+  --gallery-ratio: 16 / 9;
+}
+
+.image-gallery[data-ratio='1/1'] {
+  --gallery-ratio: 1 / 1;
+}
+
+.image-gallery[data-ratio='3/4'] {
+  --gallery-ratio: 3 / 4;
+}
+
+.image-gallery__item {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.image-gallery__item > a.glightbox,
+.image-compare__item > a.glightbox {
+  display: block;
+  width: 100%;
+  line-height: 0;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+}
+
+.prose .image-gallery__item img,
+.image-gallery__item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--gallery-ratio);
+  object-fit: cover;
+  object-position: center;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.prose .image-gallery[data-ratio='auto'] .image-gallery__item img,
+.image-gallery[data-ratio='auto'] .image-gallery__item img {
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+/* 前后对比：左右并排两列，完整展示不裁切，标签在各自图片下方居中。 */
+.image-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-6) 0;
+  align-items: start;
+}
+
+.image-compare__item {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.prose .image-compare__item img,
+.image-compare__item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.image-figure a.glightbox img,
+.image-gallery__item a.glightbox img,
+.image-compare__item a.glightbox img {
+  cursor: zoom-in;
+}
+
+.image-figure a.glightbox:hover img,
+.image-gallery__item a.glightbox:hover img,
+.image-compare__item a.glightbox:hover img {
+  border-color: var(--muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .image-figure img,
+  .image-gallery__item img,
+  .image-compare__item img {
+    transition: border-color var(--motion-fast) var(--ease-ui);
+  }
+}
+
+@media (max-width: 640px) {
+  .image-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .image-compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .image-gallery {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+}

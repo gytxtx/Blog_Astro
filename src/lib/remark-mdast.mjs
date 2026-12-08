@@ -8,10 +8,12 @@
  * @property {string} [value]
  * @property {string} [identifier]
  * @property {string} [url]
- * @property {string} [title]
+ * @property {string | null} [alt]
+ * @property {string | null} [title]
  * @property {boolean | null} [checked]
  * @property {boolean} [ordered]
  * @property {Record<string, string>} [attributes]
+ * @property {{ hName?: string, hProperties?: Record<string, unknown> }} [data]
  * @property {MdPosition} position
  * @property {MdNode[]} [children]
  * @typedef {{ start: { offset: number }, end: { offset: number } }} MdPosition

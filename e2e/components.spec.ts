@@ -506,3 +506,42 @@ test('灯箱打开时后退会清理遮罩和键盘监听，正文导航继续�
   await page.locator('#search-btn').click();
   await expect(page.getByPlaceholder('搜索文章')).toBeFocused();
 });
+
+test('单图图框与前后对比适配响应式和明暗主题，图注同步进灯箱', async ({ page }, info) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(IMAGES);
+  const compare = page.locator('.image-compare');
+  await expect(compare).toHaveCount(1);
+  await expect(compare.locator('.image-compare__item')).toHaveCount(2);
+  await expect(compare.locator('.image-caption')).toHaveText(['优化前', '优化后']);
+  expect(await compare.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(2);
+  await compare.scrollIntoViewIfNeeded();
+  await capture(page, info, 'image-compare-desktop.png');
+  await compare.locator('.glightbox').first().click();
+  const dialog = page.getByRole('dialog', { name: '图片预览', exact: true });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.current .gslide-desc')).toHaveText('优化前');
+  await page.keyboard.press('ArrowRight');
+  await expect(dialog.locator('.current .gslide-desc')).toHaveText('优化后');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect(await compare.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  await page.evaluate(() => window.__setTheme!('dark'));
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'github-dark');
+  await compare.scrollIntoViewIfNeeded();
+  await capture(page, info, 'image-compare-mobile-dark.png');
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.evaluate(() => window.__setTheme!('light'));
+  await page.goto('/article/2025/10/cloudflare-redirect/');
+  const figure = page.locator('.image-figure').first();
+  await expect(figure).toBeVisible();
+  await expect(figure.locator('.image-caption')).toHaveText('就像这样');
+  await figure.locator('.glightbox').click();
+  await expect(dialog.locator('.current .gslide-desc')).toHaveText('就像这样');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+});
