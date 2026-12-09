@@ -8,7 +8,7 @@ interface Props {
 const { term } = Astro.props;
 ---
 
-<section class="giscus-wrap" aria-labelledby="__comments">
+<aside class="giscus-wrap comments" id="comments" aria-labelledby="__comments">
   <h2 id="__comments">评论</h2>
   <giscus-comments data-term={term}>
     <p class="comments-status" role="status" aria-live="polite">滚动到此处后加载评论。</p>
@@ -18,7 +18,7 @@ const { term } = Astro.props;
       <button class="ui-button" type="button" data-comments-retry hidden>重新加载评论</button>
     </p>
   </giscus-comments>
-</section>
+</aside>
 
 <script>
   import '../lib/giscus';

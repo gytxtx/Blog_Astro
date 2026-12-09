@@ -81,7 +81,7 @@ function renderCard(item, definitions, file, site) {
     attributes = ` href="${escape(context.href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}`;
   }
   const tag = context.href === undefined ? 'div' : 'a';
-  return `<${tag} class="content-card custom-card"${attributes}><span class="content-card__header">${icon}<span class="content-card__description">${description}</span></span><span class="content-card__title">${title}</span></${tag}>`;
+  return `<${tag} class="content-card custom-card"${attributes}><span class="content-card__header">${icon}<span class="content-card__description">${description}</span></span> <span class="content-card__title">${title}</span></${tag}>`;
 }
 
 /** :::cards 中每个无序列表项是一张静态卡片；在阅读统计之后、仓库卡片之前转换。 */

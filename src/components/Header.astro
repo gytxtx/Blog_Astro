@@ -30,8 +30,8 @@ const isActive = (item: (typeof nav)[number]) =>
 <header class="site-header" transition:name="site-header" transition:animate="none">
   <div class="wrap header-inner">
     <button class="ui-icon-button" id="nav-btn" type="button" aria-label="打开导航" aria-expanded="false" aria-controls="site-nav">
-      <Icon class="i-menu" name="lucide:menu" size={20} />
-      <Icon class="i-close" name="lucide:x" size={20} />
+      <Icon class="i-menu" name="lucide:menu" size={20} aria-hidden="true" />
+      <Icon class="i-close" name="lucide:x" size={20} aria-hidden="true" />
     </button>
     <a class="brand" href="/">
       <Image src={logo} alt="" width={28} height={28} densities={[1, 2]} loading="eager" />
@@ -43,7 +43,7 @@ const isActive = (item: (typeof nav)[number]) =>
           item.external ? (
             <a class="ext" href={item.href} target="_blank" rel="noopener">
               {item.label}
-              <Icon class="arr" name="lucide:arrow-up-right" />
+              <Icon class="arr" name="lucide:arrow-up-right" aria-hidden="true" />
             </a>
           ) : (
             <a href={item.href} aria-current={isActive(item) ? 'page' : undefined}>
@@ -55,7 +55,7 @@ const isActive = (item: (typeof nav)[number]) =>
     </nav>
     <div class="header-actions">
       <button class="ui-icon-button" id="search-btn" type="button" aria-label="搜索" title="搜索（Ctrl+K / ⌘K）">
-        <Icon name="lucide:search" size={20} />
+        <Icon name="lucide:search" size={20} aria-hidden="true" />
       </button>
       {hasToc && (
         <button class="ui-icon-button" id="toc-btn" type="button" aria-label="打开目录" title="目录" aria-expanded="false" aria-controls="header-toc">
@@ -63,9 +63,9 @@ const isActive = (item: (typeof nav)[number]) =>
         </button>
       )}
       <button class="ui-icon-button" id="theme-btn" type="button" aria-label="切换主题" title="切换主题">
-        <Icon class="i-auto" name="lucide:sun-moon" size={20} />
-        <Icon class="i-light" name="lucide:sun" size={20} />
-        <Icon class="i-dark" name="lucide:moon" size={20} />
+        <Icon class="i-auto" name="lucide:sun-moon" size={20} aria-hidden="true" />
+        <Icon class="i-light" name="lucide:sun" size={20} aria-hidden="true" />
+        <Icon class="i-dark" name="lucide:moon" size={20} aria-hidden="true" />
       </button>
     </div>
   </div>
@@ -73,7 +73,7 @@ const isActive = (item: (typeof nav)[number]) =>
   <dialog id="search-dialog" aria-labelledby="search-title" data-search-enabled={import.meta.env.PROD}>
     <div class="search-heading">
       <h2 id="search-title">搜索本站</h2>
-      <button class="ui-icon-button" id="search-close" type="button" aria-label="关闭搜索"><Icon name="lucide:x" size={20} /></button>
+      <button class="ui-icon-button" id="search-close" type="button" aria-label="关闭搜索"><Icon name="lucide:x" size={20} aria-hidden="true" /></button>
     </div>
     <div class="search-body">
       <p id="search-status" role="status" aria-live="polite"></p>

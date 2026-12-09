@@ -17,11 +17,32 @@
   column-gap: var(--space-6);
 }
 
-/* 标题区占第一行，正文与右侧目录同在第二行：目录顶端跟正文对齐，不受标题行数影响 */
+/* 标题区占第一行，正文与右侧目录同在第二行：目录顶端跟正文对齐，不受标题行数影响。
+   <article class="post-article"> 用 subgrid 跨第一、二行，让阅读模式得到完整文章语义边界，
+   同时把上下篇与评论区留在文章主体之外的第三行。 */
 
-.post-header,
-.post-main {
+.post-layout > .post-article {
   grid-column: 2;
+  grid-row: 1 / 3;
+  display: grid;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+
+.post-layout > .post-after {
+  grid-column: 2;
+  grid-row: 3;
+  min-width: 0;
+}
+
+.post-layout > .post-header,
+.post-layout > .post-main {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.post-article > .post-header,
+.post-article > .post-main {
   min-width: 0;
 }
 
@@ -123,8 +144,10 @@
     justify-content: center;
   }
 
-  .post-header,
-  .post-main {
+  .post-layout > .post-article,
+  .post-layout > .post-after,
+  .post-layout > .post-header,
+  .post-layout > .post-main {
     grid-column: 1;
   }
 

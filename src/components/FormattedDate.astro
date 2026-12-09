@@ -4,9 +4,10 @@ import { formatDate } from '../lib/posts';
 interface Props {
   date: Date;
   withYear?: boolean;
+  itemProp?: string;
 }
 
-const { date, withYear = true } = Astro.props;
+const { date, withYear = true, itemProp } = Astro.props;
 ---
 
-<time datetime={date.toISOString()}>{formatDate(date, withYear)}</time>
+<time datetime={date.toISOString()} itemprop={itemProp}>{formatDate(date, withYear)}</time>

@@ -11,6 +11,7 @@ import remarkReadingStats from './src/lib/remark-reading-stats.mjs';
 import remarkContentCards from './src/lib/remark-content-cards.mjs';
 import remarkGitHubRepoCard from './src/lib/remark-github-repo-card.mjs';
 import remarkImageComponents from './src/lib/remark-image-components.mjs';
+import ecReadingModePlugin from './src/lib/ec-reading-mode.mjs';
 import serifSubset from './src/integrations/serif-subset.mjs';
 import { SITE } from './src/consts.ts';
 import { THEMES } from './src/lib/theme.ts';
@@ -41,6 +42,7 @@ export default defineConfig({
       // 明暗切换通过 <html data-theme="github-light|github-dark"> 控制
       themeCssSelector: (theme) =>
         `[data-theme="${theme.name.toLowerCase().replace(/\s+/g, '-')}"]`,
+      plugins: [ecReadingModePlugin()],
     }),
     sitemap({
       // /blog/ 下只保留旧地址跳转，站点地图不再发布这些地址。
