@@ -1,0 +1,277 @@
+/* 打印视图样式：统一浅色纸面配色、隐藏交互导航、优化分页与代码／表格排版。 */
+
+@page {
+  margin: 18mm 16mm;
+}
+
+@media print {
+  /* 覆盖明暗主题令牌（html[data-theme] 权重高于内联 themeCss 的 [data-theme='...']），
+     确保深色模式下打印仍为白底深字。 */
+  :root,
+  html[data-theme] {
+    color-scheme: light;
+    --bg: #ffffff;
+    --bg-soft: #f6f6f4;
+    --text: #111111;
+    --muted: #555555;
+    --border: #d4d4d4;
+    --rule: #111111;
+    --accent: #1f4d28;
+    --accent-weak: #f0f5f0;
+
+    --fs-title: 18pt;
+    --fs-entry: 13pt;
+    --fs-h2: 14pt;
+    --fs-h3: 11.5pt;
+    --fs-group: 14pt;
+    --fs-body: 10.5pt;
+    --fs-small: 9.5pt;
+    --fs-caption: 8.5pt;
+    --fs-meta: 8.5pt;
+    --fs-label: 7.5pt;
+
+    --leading-body: 1.65;
+    --leading-ui: 1.5;
+    --leading-title: 1.3;
+
+    --page-start: 0;
+    --page-head-padding: var(--space-3);
+    --page-head-gap: var(--space-5);
+    --section-gap: var(--space-6);
+    --footer-gap: var(--space-8);
+    --entry-padding: var(--space-4);
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+    scrollbar-gutter: auto;
+    background: #ffffff;
+  }
+
+  body {
+    display: block;
+    min-height: 0;
+    background: #ffffff;
+    color: var(--text);
+    font-size: var(--fs-body);
+    line-height: var(--leading-body);
+  }
+
+  /* 隐藏纯交互与导航 chrome；页脚仅保留版权与许可声明。 */
+  .skip-link,
+  .nav-progress,
+  .site-header,
+  .toc-panel,
+  .post-side,
+  .post-pn,
+  .giscus-wrap,
+  #comments,
+  #back-to-top,
+  #search-dialog,
+  .glightbox-container,
+  .pager,
+  .years,
+  .entry .go,
+  .footer-links,
+  .expressive-code .copy {
+    display: none !important;
+  }
+
+  /* 解除固定栏宽与 flex/grid/subgrid 容器，避免分页时被截断或整块跳页。 */
+  .wrap,
+  .content {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .post-layout,
+  .post-layout > .post-article {
+    display: block;
+    max-width: none;
+  }
+
+  /* 分页控制：避免标题孤立在页底，段落保留基本孤行／寡行。 */
+  h1,
+  h2,
+  h3,
+  h4,
+  .group-head {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
+
+  /* 链接与正文排版 */
+  a {
+    color: var(--text);
+  }
+
+  .prose a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: var(--muted);
+  }
+
+  .prose code {
+    border: 1px solid var(--border);
+  }
+
+  .prose pre code {
+    border: 0;
+  }
+
+  .prose blockquote {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* 表格：恢复标准 table 布局，跨页重复表头并避免横向裁剪。 */
+  .prose table {
+    display: table;
+    overflow: visible;
+    width: 100%;
+    table-layout: auto;
+  }
+
+  .prose thead {
+    display: table-header-group;
+  }
+
+  .prose tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .prose th,
+  .prose td {
+    overflow-wrap: break-word;
+  }
+
+  /* 图片与图组：限制单图高度防止跨页裁切，图框与图注不拆页（排除代码块 figure.frame）。 */
+  .hero-image,
+  figure:not(.frame),
+  .image-figure,
+  .image-gallery__item,
+  .image-compare,
+  .image-compare__item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .hero-image,
+  .prose > p > img,
+  .prose .image-figure img,
+  .image-figure img {
+    max-width: 100%;
+    max-height: 160mm;
+    width: auto;
+    height: auto;
+  }
+
+  /* Expressive Code：深色主题下切回浅色高亮变量（--0），长代码自动换行不裁切。 */
+  html:root .expressive-code,
+  html:root[data-theme] .expressive-code,
+  html:root[data-theme] .expressive-code:not([data-theme='github-light']) {
+    --ec-codeFg: #24292e;
+    --ec-codeBg: var(--bg-soft);
+    --ec-frm-edBg: var(--bg-soft);
+    --ec-frm-trmBg: var(--bg-soft);
+    --ec-frm-trmTtbBg: var(--bg-soft);
+    --ec-frm-trmTtbFg: #2f363d;
+    --ec-frm-trmTtbDotsFg: #2f363d;
+    --ec-frm-edActTabBg: var(--bg-soft);
+    --ec-frm-edActTabFg: #2f363d;
+    --ec-frm-edTabBarBg: var(--bg-soft);
+    --ec-gtrFg: #555555;
+    --ec-gtrBrdCol: var(--border);
+    --ec-brdCol: var(--border);
+    --ec-brdWd: 1px;
+    --ec-frm-frameBoxShdCssVal: none;
+    --ec-codeFontSize: 8.5pt;
+    --ec-codeLineHt: 1.5;
+  }
+
+  html:root .expressive-code .ec-line :where(span[style^='--']:not([class])),
+  html:root[data-theme] .expressive-code:not([data-theme='github-light']) .ec-line :where(span[style^='--']:not([class])) {
+    color: var(--0, inherit);
+    background-color: var(--0bg, transparent);
+    font-style: var(--0fs, inherit);
+    font-weight: var(--0fw, inherit);
+    text-decoration: var(--0td, inherit);
+  }
+
+  html .expressive-code pre {
+    overflow: visible;
+  }
+
+  html .expressive-code .frame .header {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* 无标题终端框的纯装饰顶栏在打印时隐藏，并补回代码块上边框。 */
+  html .expressive-code .frame.is-terminal:not(.has-title) .header {
+    display: none;
+  }
+
+  html .expressive-code .frame.is-terminal:not(.has-title) pre {
+    border-top: var(--ec-brdWd) solid var(--ec-brdCol);
+    border-radius: var(--ec-brdRad);
+  }
+
+  html .expressive-code .ec-line {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  html .expressive-code .ec-line .code,
+  html .expressive-code :nth-child(1 of .ec-line) .code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding-inline-end: var(--ec-codePadInl);
+  }
+
+  /* 卡片与列表条目：单卡／单行不跨页断开，解除仓库简介两行截断。 */
+  .entry,
+  .post-list li,
+  .custom-card,
+  .github-repo-card,
+  .friend-grid > li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .github-repo-card__description {
+    display: block;
+    min-height: 0;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+  }
+
+  /* 页脚：精简为版权与许可说明。 */
+  footer.site-footer {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-top: var(--footer-gap);
+  }
+
+  footer.site-footer .footer-inner {
+    gap: var(--space-2);
+    padding-top: var(--space-4);
+    padding-bottom: 0;
+  }
+}

@@ -21,6 +21,7 @@
 | 键盘入口 | `src/layouts/Base.astro` | 顶栏之前是 `.skip-link`（跳转至正文），`<main id="main" tabindex="-1">`；客户端换页完成后焦点交给 `#main` |
 | 无脚本回退 | `src/styles/header.css` | `<html>` 没有 `data-theme` 即判定脚本未执行：隐藏汉堡与三个脚本控件，导航直接展开为换行链接，顶栏不再吸顶 |
 | 原生控件配色 | `src/lib/theme.ts` | 每套主题同时输出 `color-scheme`，滚动条与表单底色跟着明暗切换 |
+| 打印视图 | `src/styles/print.css` | 强制浅色纸面配色（含深色模式与代码块高亮），隐藏导航／目录／上下篇／评论／弹窗等交互控件，优化分页、表格与代码换行 |
 | 焦点 | `src/styles/base.css` | `:focus-visible` 统一 2px 强调色轮廓、4px 偏移；保留键盘可见状态 |
 
 手机的正文统一为 16px；较大的页面使用 17px。正文行高为 1.85，界面控件为 1.6，页首标题为 1.3。首页文章条目保留 32px／手机 24px 的对称留白与 12px 内部间距；紧凑文章列表保留 12px 行留白。
