@@ -62,6 +62,16 @@ Cloudflare 自动拉取仓库构建时，构建命令使用 `npm run build`，�
 - `public/_redirects` 与 `public/_headers` 在 Workers 静态资源下同样生效；
   `public/CNAME` 仅为历史遗留，Workers 不读取。
 
+## 文章浏览量
+
+首页及分页的文章卡片批量读取浏览量。每次打开或刷新正文计一次，同一读者重复访问会累计。
+计数从部署后开始，按文章规范路径保存，查询参数和页内锚点不影响统计。更改年月或 slug
+会产生新的计数键。计数器只保存路径和次数，不记录访客标识，也不导入 Google Analytics 历史数据。
+
+`npm run build` 生成 `dist/api/views.json`，列出已发布文章，供 `worker.mjs` 打包时校验请求。
+`wrangler.toml` 为这个接口配置了 Worker 优先路由和 SQLite Durable Object 绑定及迁移。
+用 `npm run preview:worker` 验证本地独立计数。普通 Astro 开发、静态预览和接口不可用时隐藏浏览量。
+
 ## 友链卡片
 
 `/links/` 的友链数据集中维护在 `src/data/friends.ts`，按数组顺序展示。每条记录包含

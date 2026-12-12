@@ -1,4 +1,5 @@
 name = "blog"
+main = "worker.mjs"
 compatibility_date = "2026-10-01"
 # 保留 workers.dev 入口，便于验证与回退。
 workers_dev = true
@@ -6,8 +7,18 @@ workers_dev = true
 # Workers 静态资源：dist 构建产物整体上传，页面地址保持末尾斜杠。
 [assets]
 directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/views.json"]
 html_handling = "auto-trailing-slash"
 not_found_handling = "404-page"
+
+[[durable_objects.bindings]]
+name = "POST_VIEWS"
+class_name = "PostViews"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PostViews"]
 
 # 使用 Worker 路由接入，DNS 在控制台单独维护：
 # blog CNAME -> cf.090227.xyz，仅 DNS（灰云），保留优选域名的解析结果。

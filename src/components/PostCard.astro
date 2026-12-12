@@ -1,6 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components';
 import FormattedDate from './FormattedDate.astro';
+import PostViews from './PostViews.astro';
 import { titleMorph, titleTransitionName } from '../lib/transitions';
 import { postUrl, excerpt, categorySlug, readingTime, wordCount, formatWords, type Post } from '../lib/posts';
 
@@ -21,6 +22,7 @@ const summary = excerpt(post);
     {post.data.draft && <span class="draft">草稿</span>}
     <FormattedDate date={post.data.pubDate} />
     {post.data.categories.map((c) => <a href={`/category/${categorySlug(c)}/`}>{c}</a>)}
+    <PostViews path={url} />
   </div>
   <h2 data-post-title="list" transition:name={titleTransitionName(post.data.slug)} transition:animate={titleMorph}><a href={url}>{post.data.title}</a></h2>
   {summary && <p>{summary}</p>}

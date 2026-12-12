@@ -52,6 +52,19 @@
   min-width: 0;
 }
 
+.post-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: inherit;
+}
+
+/* 小屏把三项统计放在一起，避免浏览量返回时把标题和正文往下推。 */
+@media (max-width: 480px) {
+  .post-stats {
+    flex-basis: 100%;
+  }
+}
+
 .byline {
   display: flex;
   align-items: center;

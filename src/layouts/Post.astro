@@ -8,6 +8,7 @@ import { Icon } from 'astro-icon/components';
 import { authors } from '../data/authors';
 import { Image } from 'astro:assets';
 import FormattedDate from '../components/FormattedDate.astro';
+import PostViews from '../components/PostViews.astro';
 import { getPageDates } from '../lib/content-dates.mjs';
 import { shouldShowUpdated } from '../lib/content-date-display.mjs';
 import { titleMorph, titleTransitionName } from '../lib/transitions';
@@ -71,8 +72,11 @@ const jsonLd = {
           {post.data.draft && <><span class="draft">草稿</span>{' '}</>}
           <FormattedDate date={post.data.pubDate} itemProp="datePublished" />
           {post.data.categories.map((c) => <>{' '}<a href={`/category/${categorySlug(c)}/`}>{c}</a></>)}
-          {' '}<span>{formatWords(words)}</span>
-          {' '}<span>约 {readtime} 分钟</span>
+          {' '}<span class="post-stats">
+            <span>{formatWords(words)}</span>
+            {' '}<span>约 {readtime} 分钟</span>
+            {' '}<PostViews path={postUrl(post)} increment />
+          </span>
         </div>
         <h1 itemprop="headline" data-post-title="post" transition:name={titleTransitionName(post.data.slug)} transition:animate={titleMorph}>{post.data.title}</h1>
         <div class="byline" data-pagefind-ignore>

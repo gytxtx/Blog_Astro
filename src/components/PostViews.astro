@@ -1,0 +1,40 @@
+---
+interface Props {
+  path: string;
+  increment?: boolean;
+}
+
+const { path, increment = false } = Astro.props;
+---
+
+<span data-post-views={path} data-increment={increment || undefined} data-pagefind-ignore hidden></span>
+
+<script>
+  import { onPageLoad } from '../lib/page-lifecycle';
+
+  onPageLoad((root) => {
+    if (import.meta.env.DEV) return;
+    const items = root.querySelectorAll<HTMLElement>('[data-post-views]');
+    if (!items.length) return;
+
+    const params = new URLSearchParams();
+    for (const item of items) params.append('path', item.dataset.postViews!);
+    // 每个正文节点仅在首次挂载时计数，列表整页只读一次。
+    const method = items[0].hasAttribute('data-increment') ? 'POST' : 'GET';
+    items[0].removeAttribute('data-increment');
+    const controller = new AbortController();
+    fetch(`/api/views.json?${params}`, { method, signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const counts = await response.json();
+        for (const item of items) {
+          const count = counts?.[item.dataset.postViews!];
+          if (!Number.isSafeInteger(count) || count < 0) continue;
+          item.textContent = `${count.toLocaleString('zh-CN')} 次浏览`;
+          item.hidden = false;
+        }
+      })
+      .catch(() => { /* 统计不可用或已换页时保持隐藏。 */ });
+    return () => controller.abort();
+  });
+</script>
