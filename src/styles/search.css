@@ -14,8 +14,9 @@
   margin-top: calc(var(--search-viewport-top) + var(--search-top-gap));
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--bg);
+  background: var(--paper);
   color: var(--text);
+  box-shadow: var(--shadow);
   padding: 0;
   max-height: calc(var(--search-viewport-height) - var(--search-top-gap) - var(--search-bottom-gap));
   overflow: hidden;
@@ -27,7 +28,9 @@
 }
 
 #search-dialog::backdrop {
-  background: rgb(0 0 0 / 0.35);
+  background: rgb(17 21 29 / 0.35);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 
 #search-dialog mark {

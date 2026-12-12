@@ -4,7 +4,7 @@
 .post-header,
 .prose > h1:first-child {
   padding-block: var(--page-start) var(--page-head-padding);
-  border-bottom: 2px solid var(--rule);
+  border-bottom: 1px solid var(--border);
 }
 
 .intro h1,
@@ -12,18 +12,37 @@
 .post-header h1,
 .prose > h1:first-child {
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: var(--fs-title);
-  font-weight: 700;
+  font-weight: 650;
   line-height: var(--leading-title);
+  letter-spacing: -0.04em;
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 
-.intro p,
+.intro h1 {
+  color: var(--accent);
+  line-height: 1.2;
+}
+
+.intro--home h1::after {
+  content: '.';
+  color: var(--accent);
+  margin-left: 0.06em;
+}
+
+.intro p {
+  margin: var(--space-2) 0 0;
+  color: var(--secondary);
+  font-size: 1.25rem;
+  line-height: 1.45;
+  letter-spacing: -0.018em;
+}
+
 .page-head p {
   margin: var(--space-2) 0 0;
-  color: var(--muted);
+  color: var(--secondary);
   font-size: var(--fs-small);
 }
 
@@ -33,5 +52,11 @@
 }
 
 .post-header h1 {
-  margin-block: var(--space-3) var(--space-5);
+  margin-block: 0 var(--space-4);
+}
+
+@media (max-width: 640px) {
+  .intro p {
+    font-size: 1.0625rem;
+  }
 }

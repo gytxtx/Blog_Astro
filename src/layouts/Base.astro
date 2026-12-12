@@ -70,18 +70,6 @@ const ogImageAbs = new URL(ogImage, import.meta.env.DEV ? Astro.url.origin : Ast
     }
     <meta name="twitter:card" content="summary_large_image" />
     <slot name="head" />
-    <!-- 标题衬线字体：自托管子集，构建后按页面用字生成（src/integrations/serif-subset.mjs）。
-         写在 inline style 里：文件构建完才存在，放进打包的 CSS 会被 Vite 当成未解析资源 -->
-    <link rel="preload" href="/fonts/NotoSerifSC-Bold.woff2" as="font" type="font/woff2" crossorigin />
-    <style is:inline>
-      @font-face {
-        font-family: 'Noto Serif SC';
-        font-style: normal;
-        font-weight: 700;
-        font-display: swap;
-        src: url('/fonts/NotoSerifSC-Bold.woff2') format('woff2');
-      }
-    </style>
     <!-- 配色与首帧引导共享 theme.ts，保持在 ClientRouter 和页面内容之前执行。 -->
     <style is:inline set:html={themeCss} />
     <script is:inline set:html={themeBootstrapScript()} />

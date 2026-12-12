@@ -22,7 +22,7 @@
   padding: var(--card-padding);
   border: 1px solid var(--border);
   border-radius: var(--card-radius);
-  background: var(--bg);
+  background: var(--paper);
   color: var(--text);
   font-family: var(--sans);
   font-size: var(--card-description-size);

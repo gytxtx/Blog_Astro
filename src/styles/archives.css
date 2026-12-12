@@ -1,4 +1,25 @@
 /* 归档、分类、标签的标题、年份导航与标签云。 */
+.page-head-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.page-head-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.page-head-link:hover {
+  text-decoration: none;
+}
+
 .years,
 .cloud {
   display: flex;
@@ -10,11 +31,16 @@
 .years a {
   color: var(--muted);
   font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.years a:hover,
+.years a[aria-current='page'] {
+  color: var(--accent);
 }
 
 .years a[aria-current='page'] {
-  color: var(--text);
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .cloud a {
@@ -31,10 +57,12 @@
   display: flex;
   align-items: baseline;
   gap: var(--space-3);
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: var(--fs-group);
-  font-weight: 700;
+  font-weight: 650;
+  letter-spacing: -0.02em;
   line-height: 1.4;
+  color: var(--accent);
   margin: var(--section-gap) 0 var(--space-2);
 }
 
@@ -42,7 +70,7 @@
   font-family: var(--sans);
   font-size: var(--fs-meta);
   font-weight: 400;
-  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 

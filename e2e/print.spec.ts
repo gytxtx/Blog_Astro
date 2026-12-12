@@ -37,7 +37,6 @@ test('文章页在打印视图下隐藏交互控件并优化排版与分页结�
 
   await expect(page.locator('main article h1')).toBeVisible();
   await expect(page.locator('.post-header .meta')).toBeVisible();
-  await expect(page.locator('.post-header .byline')).toBeVisible();
   await expect(page.locator('.prose')).toBeVisible();
   await expect(page.locator('.footer-copyright')).toBeVisible();
 
@@ -121,7 +120,6 @@ test('首页与友链页在打印视图下隐藏分页与阅读入口并保留�
   await page.emulateMedia({ media: 'print' });
 
   await expect(page.locator('.site-header')).toBeHidden();
-  await expect(page.locator('.entry .go').first()).toBeHidden();
   const pagerCount = await page.locator('.pager').count();
   if (pagerCount > 0) {
     await expect(page.locator('.pager')).toBeHidden();

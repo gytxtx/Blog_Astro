@@ -4,8 +4,9 @@
 }
 
 .giscus-wrap h2 {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: var(--fs-h3);
+  font-weight: 650;
   margin: 0 0 var(--space-4);
 }
 

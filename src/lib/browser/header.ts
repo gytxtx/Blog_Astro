@@ -63,7 +63,12 @@ onPageLoad((root) => {
       closeToc(true);
     }, options);
     narrow.addEventListener('change', () => {
-      const restoreFocus = tocPanel.contains(root.activeElement) || root.activeElement === tocButton;
+      const wasOpen = !tocPanel.hidden;
+      const restoreFocus =
+        wasOpen ||
+        tocPanel.contains(root.activeElement) ||
+        root.activeElement === tocButton ||
+        !!root.querySelector('.toc')?.contains(root.activeElement);
       closeToc();
       if (restoreFocus) {
         const target = narrow.matches ? tocButton

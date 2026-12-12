@@ -24,7 +24,7 @@ test('返回顶部在桌面和手机滚动后显示，适配明暗主题并支�
     expect(box!.y + box!.height).toBeLessThanOrEqual(812);
     await page.evaluate(() => window.__setTheme!('dark'));
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'github-dark');
-    await expect.poll(() => button.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe('rgb(18, 20, 18)');
+    await expect.poll(() => button.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe('rgb(38, 40, 45)');
     await button.focus();
     await page.keyboard.press('Enter');
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
@@ -112,7 +112,7 @@ test('桌面和手机滚动后顶栏持续可用，目录锚点不会被遮挡',
     });
     expect(surface.background).toContain('0.82');
     expect(surface.blur).toBe('blur(10px)');
-    await expect.poll(() => heading.evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(81);
+    await expect.poll(() => heading.evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(width === 375 ? 73 : 77);
     expect(await header.evaluate((element) => element.getBoundingClientRect().top)).toBe(0);
     if (width === 1280) {
       const headerBottom = await header.evaluate((element) => element.getBoundingClientRect().bottom);
@@ -248,7 +248,7 @@ test('顶栏目录支持键盘、外部关闭，并与导航和搜索互斥', as
   await expect(panel).toBeHidden();
   await button.click();
   await page.evaluate(() => window.__setTheme!('dark'));
-  await expect.poll(() => panel.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe('rgb(18, 20, 18)');
+  await expect.poll(() => panel.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe('rgb(28, 29, 32)');
   expect(await panel.evaluate((element) => getComputedStyle(element).animationName)).toBe('none');
   await button.click();
   await expect(panel).toBeHidden();
@@ -302,7 +302,7 @@ test('关于页在桌面和手机显示目录，站内进入后仍可跳转并�
     const link = panel.getByRole('link', { name: '技术栈', exact: true });
     await link.click();
     await expect(page).toHaveURL(/#技术栈$|#%E6%8A%80%E6%9C%AF%E6%A0%88$/);
-    await expect.poll(() => page.locator('#技术栈').evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(81);
+    await expect.poll(() => page.locator('#技术栈').evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(width === 375 ? 73 : 77);
     await expect(panel.locator('a[aria-current="location"]')).toHaveText('技术栈');
     if (width === 375) await expect(panel).toBeHidden();
     else {
@@ -376,7 +376,7 @@ test('评论进入视口才请求，失败后保留备用入口和重试', async
 test('减少动效下箭头不位移', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const link = page.locator('.entry .go').first();
+  const link = page.locator('#site-nav a.ext').first();
   await link.hover();
   expect(await link.locator('.arr').evaluate((element) => getComputedStyle(element).transform)).toBe('none');
 });

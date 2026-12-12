@@ -2,20 +2,24 @@
 .prose {
   font-size: var(--fs-body);
   line-height: var(--leading-body);
+  letter-spacing: 0.008em;
   /* 长链接、长路径的行内代码在窄屏上断行，不撑出横向滚动 */
   overflow-wrap: break-word;
 }
 
 .prose p {
-  margin: 0 0 1.1em;
+  margin: 0 0 1.15em;
+  text-wrap: pretty;
 }
 
 .prose h2,
 .prose h3,
 .prose h4 {
-  font-family: var(--serif);
-  font-weight: 700;
-  line-height: 1.4;
+  font-family: var(--sans);
+  font-weight: 650;
+  line-height: 1.38;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
 }
 
 .prose h2 {
@@ -36,12 +40,25 @@
 .prose a {
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-decoration-color: var(--border);
-  text-underline-offset: 0.25em;
+  text-decoration-color: color-mix(in srgb, var(--accent), transparent 60%);
+  text-underline-offset: 4px;
 }
 
 .prose a:hover {
   text-decoration-color: var(--accent);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.5em;
+}
+
+.prose :is(ul, ol) li + li {
+  margin-top: 0.4em;
+}
+
+.prose li::marker {
+  color: var(--muted);
 }
 
 .prose img {
@@ -88,8 +105,8 @@ html[data-theme] .prose .expressive-code {
 .prose blockquote {
   margin: var(--space-6) 0;
   padding: 0.1rem 0 0.1rem var(--space-5);
-  border-left: 2px solid var(--rule);
-  color: var(--muted);
+  border-left: 3px solid var(--accent);
+  color: var(--secondary);
 }
 
 .prose blockquote p {
@@ -141,11 +158,17 @@ html[data-theme] .prose .expressive-code {
 }
 
 .prose hr {
-  width: 4rem;
+  width: 100%;
   height: 0;
-  margin: var(--space-12) auto var(--space-8);
+  margin: var(--space-10) 0;
   border: 0;
-  border-top: 1px solid var(--muted);
+  border-top: 1px solid var(--border);
+}
+
+@media (min-width: 1024px) {
+  .post-main .prose > :is(.expressive-code, .image-figure, .image-gallery, .image-compare) {
+    margin-inline: -2.25rem;
+  }
 }
 
 /* 下间距已由 hr 提供，避免与 h2 的上外边距叠加成 3rem */

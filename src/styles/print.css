@@ -11,13 +11,15 @@
   html[data-theme] {
     color-scheme: light;
     --bg: #ffffff;
-    --bg-soft: #f6f6f4;
+    --paper: #ffffff;
+    --bg-soft: #f6f6f7;
     --text: #111111;
+    --secondary: #333333;
     --muted: #555555;
     --border: #d4d4d4;
     --rule: #111111;
-    --accent: #1f4d28;
-    --accent-weak: #f0f5f0;
+    --accent: #2563eb;
+    --accent-weak: #eff4ff;
 
     --fs-title: 18pt;
     --fs-entry: 13pt;

@@ -1,9 +1,7 @@
 ---
-import { Icon } from 'astro-icon/components';
 import FormattedDate from './FormattedDate.astro';
-import PostViews from './PostViews.astro';
 import { titleMorph, titleTransitionName } from '../lib/browser/transitions';
-import { postUrl, excerpt, categorySlug, readingTime, wordCount, formatWords, type Post } from '../lib/content/posts';
+import { postUrl, excerpt, categorySlug, readingTime, type Post } from '../lib/content/posts';
 
 interface Props {
   post: Post;
@@ -11,27 +9,21 @@ interface Props {
 
 const { post } = Astro.props;
 const readtime = readingTime(post);
-const words = wordCount(post);
 const url = postUrl(post);
 const summary = excerpt(post);
 ---
 
 <article class="entry">
-  <div class="meta">
+  <h2 data-post-title="list" transition:name={titleTransitionName(post.data.slug)} transition:animate={titleMorph}>
+    <a href={url}>{post.data.title}</a>
     {post.data.pin && <span class="pin">置顶</span>}
     {post.data.draft && <span class="draft">草稿</span>}
+  </h2>
+  {summary && <p>{summary}</p>}
+  <div class="meta">
     <FormattedDate date={post.data.pubDate} />
     {post.data.categories.map((c) => <a href={`/category/${categorySlug(c)}/`}>{c}</a>)}
-    <PostViews path={url} />
-  </div>
-  <h2 data-post-title="list" transition:name={titleTransitionName(post.data.slug)} transition:animate={titleMorph}><a href={url}>{post.data.title}</a></h2>
-  {summary && <p>{summary}</p>}
-  <div class="more">
-    <span class="stats">
-      <span>{formatWords(words)}</span>
-      <span>约 {readtime} 分钟</span>
-    </span>
-    <a class="go" href={url}>阅读全文<Icon class="arr" name="lucide:arrow-right" aria-hidden="true" /></a>
+    <span>约 {readtime} 分钟</span>
   </div>
 </article>
 
@@ -45,10 +37,11 @@ const summary = excerpt(post);
   }
 
   .entry h2 {
-    font-family: var(--serif);
+    font-family: var(--sans);
     font-size: var(--fs-entry);
-    line-height: 1.45;
-    font-weight: 700;
+    line-height: 1.38;
+    font-weight: 650;
+    letter-spacing: -0.025em;
     margin: 0;
   }
 
@@ -61,36 +54,28 @@ const summary = excerpt(post);
     text-decoration: none;
   }
 
+  .entry h2 .pin,
+  .entry h2 .draft {
+    margin-left: var(--space-2);
+    vertical-align: 0.15em;
+  }
+
   .entry p {
     margin: 0;
-    color: var(--muted);
-    font-size: var(--fs-small);
+    color: var(--secondary);
+    font-size: var(--fs-summary);
     line-height: 1.75;
+    text-wrap: pretty;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
-  .entry .more {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--space-4);
-    margin-top: 0;
-    font-size: var(--fs-caption);
-    color: var(--muted);
-  }
-
-  .entry .stats {
-    display: flex;
-    gap: var(--space-4);
-  }
-
-  .entry .go {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3em;
-  }
-
-  .entry .go:hover {
-    text-decoration: none;
+  @media (max-width: 640px) {
+    .entry p {
+      -webkit-line-clamp: 3;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -98,28 +83,6 @@ const summary = excerpt(post);
       transition: color var(--motion-fast) var(--ease-ui),
         background-color var(--motion-fast) var(--ease-ui),
         border-color var(--motion-fast) var(--ease-ui);
-    }
-  }
-
-  /* 触屏扩大独立入口；正文行内链接保留自然排版。 */
-
-  @media (any-pointer: coarse) {
-    .entry .go {
-      display: inline-flex;
-      align-items: center;
-      min-height: var(--control-size);
-    }
-
-    /* 点击区域向上下留白延伸，不让 44px 的按钮撑高整行，造成分隔线上下视觉边距不等。 */
-
-    .entry .go {
-      margin-block: min(0px, calc((1lh - 44px) / 2));
-    }
-
-    .entry .more {
-      align-items: center;
-      flex-wrap: wrap;
-      gap: var(--space-1) var(--space-4);
     }
   }
 </style>

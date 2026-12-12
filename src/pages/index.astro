@@ -2,24 +2,19 @@
 import Base from '../layouts/Base.astro';
 import PostCard from '../components/PostCard.astro';
 import Pager from '../components/Pager.astro';
-import { getPostsForIndex, wordCount, PAGE_SIZE } from '../lib/content/posts';
+import { getPostsForIndex, PAGE_SIZE } from '../lib/content/posts';
 import { SITE } from '../consts';
 
 const posts = await getPostsForIndex();
 const totalPages = Math.ceil(posts.length / PAGE_SIZE);
 const pagePosts = posts.slice(0, PAGE_SIZE);
-const years = posts.map((p) => p.data.pubDate.getUTCFullYear());
-const totalWords = posts.reduce((total, post) => total + wordCount(post), 0);
 ---
 
 <Base title={SITE.title} description={SITE.description}>
   <div class="content">
-    <section class="intro">
+    <section class="intro intro--home">
       <h1>{SITE.title}</h1>
       <p>{SITE.description}</p>
-      <p class="stats">
-        {posts.length} 篇文章，共 {(totalWords / 10000).toFixed(1)} 万字，{Math.min(...years)} — {Math.max(...years)}
-      </p>
     </section>
     {pagePosts.map((p) => <PostCard post={p} />)}
     <Pager current={1} total={totalPages} base="/" />

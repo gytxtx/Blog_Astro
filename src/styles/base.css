@@ -12,6 +12,8 @@ html {
   /* iOS 横屏时不要自动放大正文 */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* 去除移动端点击高亮底色；键盘焦点轮廓仍由 :focus-visible 保留 */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -26,6 +28,8 @@ body {
   font-family: var(--sans);
   font-size: var(--fs-body);
   line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: anywhere;
   transition: background-color var(--motion-enter) var(--ease-ui),
     color var(--motion-enter) var(--ease-ui);
 }
@@ -33,6 +37,10 @@ body {
 body > main {
   flex: 1;
   min-width: 0;
+}
+
+main:focus {
+  outline: none;
 }
 
 button,
@@ -67,12 +75,22 @@ a:hover {
 .meta {
   display: flex;
   align-items: center;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-1) var(--space-4);
   flex-wrap: wrap;
   font-size: var(--fs-meta);
-  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
   line-height: 1.6;
   color: var(--muted);
+}
+
+.meta a {
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .meta {
+    gap: var(--space-1) var(--space-3);
+  }
 }
 
 /* GFM 脚注的「Footnotes」标题只给读屏用 */

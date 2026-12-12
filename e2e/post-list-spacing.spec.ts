@@ -22,13 +22,12 @@ for (const width of [1680, 1280, 768, 640, 375]) {
         const css = getComputedStyle(entry);
         const children = Array.from(entry.children);
         const bounds = entry.getBoundingClientRect();
-        const stats = entry.querySelector('.more .stats')!.getBoundingClientRect();
+        const meta = entry.querySelector('.meta')!.getBoundingClientRect();
         return {
           hasSummary: children.some((child) => child.tagName === 'P'),
           paddingTop: parseFloat(css.paddingTop),
           paddingBottom: parseFloat(css.paddingBottom),
-          spaceBelowStats: bounds.bottom - parseFloat(css.borderBottomWidth) - stats.bottom,
-          readMoreHeight: entry.querySelector('.go')!.getBoundingClientRect().height,
+          spaceBelowMeta: bounds.bottom - parseFloat(css.borderBottomWidth) - meta.bottom,
           gaps: children.slice(1).map((child, index) => child.getBoundingClientRect().top - children[index].getBoundingClientRect().bottom),
         };
       }));
@@ -36,8 +35,7 @@ for (const width of [1680, 1280, 768, 640, 375]) {
       for (const card of cards) {
         expect(card.paddingTop).toBe(width <= 640 ? 24 : 32);
         expect(card.paddingBottom).toBe(card.paddingTop);
-        expect(card.spaceBelowStats).toBeCloseTo(card.paddingTop, 1);
-        if (width !== 1280) expect(card.readMoreHeight).toBeGreaterThanOrEqual(44);
+        expect(card.spaceBelowMeta).toBeCloseTo(card.paddingTop, 1);
         for (const gap of card.gaps) expect(gap).toBeCloseTo(12, 1);
       }
       expect(cards.some((card) => card.hasSummary)).toBe(true);

@@ -8,7 +8,7 @@ import { SITE } from '../consts';
 ---
 
 <Base
-  title={`404 · 找不到页面 - ${SITE.title}`}
+  title={`404：找不到页面 - ${SITE.title}`}
   description="这一页暂时翻不到了。检查一下网址，或回到首页继续阅读。"
 >
   <meta slot="head" name="robots" content="noindex, follow" />
@@ -42,19 +42,21 @@ import { SITE } from '../consts';
 
   .not-found-code {
     margin: 0 0 var(--space-6);
-    font-family: var(--serif);
-    font-size: clamp(6rem, 14vw, 11rem);
+    font-family: var(--sans);
+    font-size: clamp(5rem, 14vw, 9rem);
     font-weight: 700;
     line-height: 1;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.05em;
+    color: var(--accent);
   }
 
   h1 {
     margin: 0;
-    font-family: var(--serif);
+    font-family: var(--sans);
     font-size: var(--fs-title);
-    font-weight: 700;
+    font-weight: 650;
     line-height: var(--leading-title);
+    letter-spacing: -0.04em;
     text-wrap: balance;
   }
 

@@ -1,10 +1,4 @@
-/* 文章索引标题和 PostList 紧凑列表，包括日期列与触屏布局。 */
-.intro .stats {
-  margin-top: var(--space-1);
-  font-size: var(--fs-meta);
-  letter-spacing: 0.04em;
-}
-
+/* PostList 紧凑列表，包括日期列与触屏布局。 */
 .post-list .draft {
   margin-left: var(--space-2);
 }
@@ -19,8 +13,9 @@
   display: grid;
   grid-template-columns: 4.5rem minmax(0, 1fr) auto;
   gap: var(--space-4);
-  align-items: baseline;
+  align-items: center;
   padding: var(--post-row-padding) 0;
+  line-height: var(--leading-ui);
   border-bottom: 1px solid var(--border);
 }
 
@@ -42,6 +37,12 @@
 
 .post-list .title:hover {
   color: var(--accent);
+  text-decoration: none;
+}
+
+.post-list .title:hover .title-text {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 .post-list .cat {
@@ -79,11 +80,13 @@
   }
 }
 
-/* 触屏扩大独立入口；正文行内链接保留自然排版。 */
+/* 触屏扩大独立入口并保持文字垂直居中；正文行内链接保留自然排版。 */
 
 @media (any-pointer: coarse) {
   .post-list .title {
-    display: block;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
     min-height: var(--control-size);
   }
 }

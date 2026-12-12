@@ -2,8 +2,6 @@
 import { shouldShowToc } from '../lib/content/toc';
 import { Icon } from 'astro-icon/components';
 import type { MarkdownHeading } from 'astro';
-import { Image } from 'astro:assets';
-import logo from '../assets/logo.jpg';
 import { SITE } from '../consts';
 import { getPosts } from '../lib/content/posts';
 import Toc from './Toc.astro';
@@ -15,9 +13,8 @@ const hasToc = shouldShowToc(tocHeadings);
 
 const latestYear = (await getPosts())[0]?.data.pubDate.getUTCFullYear();
 const nav = [
-  { href: '/', label: '首页' },
+  { href: '/', label: '文章' },
   { href: '/category/', label: '分类' },
-  { href: '/tags/', label: '标签' },
   { href: `/archive/${latestYear}/`, label: '归档', match: '/archive/' },
   { href: '/about/', label: '关于' },
   { href: '/links/', label: '友链' },
@@ -25,7 +22,9 @@ const nav = [
 ];
 const current = Astro.url.pathname;
 const isActive = (item: (typeof nav)[number]) =>
-  item.href === '/' ? current === '/' : current.startsWith(item.match ?? item.href);
+  item.href === '/'
+    ? current === '/' || current.startsWith('/page/')
+    : current.startsWith(item.match ?? item.href);
 ---
 
 <header class="site-header" transition:name="site-header" transition:animate="none">
@@ -35,8 +34,7 @@ const isActive = (item: (typeof nav)[number]) =>
       <Icon class="i-close" name="lucide:x" size={20} aria-hidden="true" />
     </button>
     <a class="brand" href="/">
-      <Image src={logo} alt="" width={28} height={28} densities={[1, 2]} loading="eager" />
-      <span class="brand-title">{SITE.title}</span>
+      <span class="brand-title">{SITE.shortName}</span>
     </a>
     <nav class="nav" id="site-nav" aria-label="主导航">
       {

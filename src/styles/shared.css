@@ -15,7 +15,7 @@
 }
 
 .ui-icon-button:hover {
-  color: var(--text);
+  color: var(--accent);
   background: var(--bg-soft);
 }
 

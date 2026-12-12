@@ -1,28 +1,30 @@
 /* 全站字体、字号、尺寸、间距与动效令牌；明暗配色见 src/lib/browser/theme.ts。 */
 :root {
-  --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', serif;
-  --sans: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
-    'Microsoft YaHei', sans-serif;
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Arial, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  --serif: var(--sans);
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --fs-title: clamp(2rem, 1.4rem + 2.4vw, 2.75rem);
-  --fs-entry: clamp(1.3rem, 1.15rem + 0.6vw, 1.5rem);
-  --fs-h2: 1.5rem;
-  --fs-h3: 1.2rem;
-  --fs-group: 1.75rem;
+  --fs-title: clamp(2rem, 1.65rem + 1.4vw, 2.5rem);
+  --fs-entry: clamp(1.3125rem, 1.15rem + 0.5vw, 1.5rem);
+  --fs-h2: 1.55rem;
+  --fs-h3: 1.25rem;
+  --fs-group: 1.25rem;
   --fs-caption: 0.875rem;
   --fs-label: 0.75rem;
   --fs-body: 1.0625rem;
+  --fs-summary: 1rem;
   --fs-small: 0.9375rem;
-  --fs-meta: 0.8125rem;
-  --measure: 40rem;
-  --wrap: 68rem;
+  --fs-meta: 0.875rem;
+  --measure: 46.25rem;
+  --reading-measure: 43.25rem;
+  --wrap: 62.5rem;
   /* 断点名册：媒体查询不能消费 var()，这组令牌只负责把断点命名集中在一处。
      改一个断点要同步三处：本文件下方各 @media 的字面值、src/lib/browser/breakpoints.ts（脚本侧）、
      e2e/responsive.spec.ts 的视口清单。前两者的对应关系由 tests/breakpoints.test.mjs 核对。 */
   --bp-mini: 480px;    /* 窄手机：标题与列表再收一档 */
   --bp-compact: 640px; /* 手机：留白、字号与卡片改纵向 */
   --bp-menu: 960px;    /* 导航折叠为菜单，横屏高度规则共用 */
-  --bp-measure: 1024px; /* 阅读宽度扩到 48rem */
+  --bp-measure: 1024px; /* 宽屏代码与图片适度外延 */
   --bp-toc: 1279px;    /* 侧栏目录让位给目录面板 */
   /* §1.5 / §3.2：空间只从这组尺度取值，语义令牌负责响应式变化。 */
   --space-1: 0.25rem;
@@ -37,19 +39,19 @@
   --space-16: 4rem;
   --gutter: var(--space-6);
   --page-start: var(--space-16);
-  --page-head-padding: var(--space-6);
+  --page-head-padding: var(--space-8);
   --page-head-gap: var(--space-8);
   --section-gap: var(--space-12);
   --footer-gap: var(--space-16);
-  --leading-body: 1.85;
+  --leading-body: 1.9;
   --leading-ui: 1.6;
-  --leading-title: 1.3;
-  --radius-sm: 3px;
+  --leading-title: 1.25;
+  --radius-sm: 4px;
   --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-lg: 10px;
   --control-size: 2.75rem;
   --focus-width: 2px;
-  --focus-offset: 4px;
+  --focus-offset: 3px;
   /* 返回顶部按钮的出现位置；BackToTop 组件读取它，不再自带像素阈值。 */
   --scroll-trigger: 320px;
   /* §3.2 / §3.6：列表内外间距分层，卡片内部统一节奏，紧凑列表保留较小行距。 */
@@ -62,7 +64,7 @@
   --safe-left: env(safe-area-inset-left, 0px);
   --page-inset-left: max(var(--gutter), var(--safe-left));
   --page-inset-right: max(var(--gutter), var(--safe-right));
-  --header-bar-height: 4rem;
+  --header-bar-height: 3.75rem;
   --header-height: calc(var(--header-bar-height) + var(--safe-top) + 1px);
   --motion-fast: 180ms;
   --motion-enter: 250ms;
@@ -87,21 +89,13 @@
   --ease-progress: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 桌面扩大阅读与卡片区域；平板、手机沿用原有宽度。 */
-
-@media (min-width: 1024px) {
-  :root {
-    --measure: 48rem;
-  }
-}
-
 /* Pagefind UI 跟随站点配色 */
 
 :root {
   --pagefind-ui-scale: 0.92;
   --pagefind-ui-primary: var(--accent);
   --pagefind-ui-text: var(--text);
-  --pagefind-ui-background: var(--bg);
+  --pagefind-ui-background: var(--paper);
   --pagefind-ui-border: var(--border);
   --pagefind-ui-tag: var(--bg-soft);
   --pagefind-ui-border-width: 1px;
@@ -111,14 +105,18 @@
 
 @media (max-width: 640px) {
   :root {
-    --gutter: var(--space-4);
+    --gutter: var(--space-5);
+    --header-bar-height: 3.5rem;
     --page-start: var(--space-10);
+    --page-head-padding: var(--space-6);
     --section-gap: var(--space-10);
     --footer-gap: var(--space-12);
     --entry-padding: var(--space-6);
     --fs-body: 1rem;
-    --fs-h2: 1.3rem;
-    --fs-group: 1.5rem;
+    --fs-summary: 0.9375rem;
+    --fs-meta: 0.8125rem;
+    --fs-h2: 1.35rem;
+    --fs-group: 1.15rem;
   }
 }
 
@@ -126,7 +124,7 @@
 
 @media (max-width: 960px) and (max-height: 500px) {
   :root {
-    --header-bar-height: 3.5rem;
+    --header-bar-height: 3.25rem;
     --page-start: var(--space-6);
   }
 }
@@ -142,6 +140,7 @@
 
 @media (max-width: 480px) {
   :root {
+    --gutter: var(--space-4);
     --card-padding: var(--space-4);
     --card-grid-gap: var(--space-3);
   }

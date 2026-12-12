@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { unstable_dev } from 'wrangler';
 
-test('首页批量读取，进入正文加一，并发计数不丢失且不同文章互不影响', async ({ page, request }) => {
+test('进入正文加一，并发计数不丢失且不同文章互不影响', async ({ page, request }) => {
   const server = await unstable_dev('worker.mjs', {
     ip: '127.0.0.1', port: 0, local: true, persist: false, logLevel: 'error',
     experimental: { disableExperimentalWarning: true, disableDevRegistry: true, watch: false },
@@ -17,17 +17,14 @@ test('首页批量读取，进入正文加一，并发计数不丢失且不同�
     });
     await page.goto(origin);
     const cards = page.locator('.entry');
-    const first = cards.first();
-    const link = first.locator('h2 a');
+    await expect(cards.first().locator('[data-post-views]')).toHaveCount(0);
+    const link = cards.first().locator('h2 a');
+    const secondLink = cards.nth(1).locator('h2 a');
     const path = (await link.getAttribute('href'))!;
-    const counter = first.locator('[data-post-views]');
-    await expect(counter).toHaveText('0 次浏览');
+    const secondPath = (await secondLink.getAttribute('href'))!;
     await link.click();
     await expect(page.locator('.post-header [data-post-views]')).toHaveText('1 次浏览');
-    await page.goBack();
-    await expect(counter).toHaveText('1 次浏览');
-    await expect(cards.nth(1).locator('[data-post-views]')).toHaveText('0 次浏览');
-    expect(methods).toEqual(['GET', 'POST', 'GET']);
+    expect(methods).toEqual(['POST']);
 
     const endpoint = origin + '/api/views.json?path=';
     const post = (key: string) => request.post(endpoint + encodeURIComponent(key), { headers: { origin } });
@@ -36,7 +33,10 @@ test('首页批量读取，进入正文加一，并发计数不丢失且不同�
     const writes = await Promise.all(Array.from({ length: 10 }, () => post(path)));
     expect(writes.every((response) => response.ok())).toBe(true);
     await page.reload();
-    await expect(counter).toHaveText('11 次浏览');
+    await expect(page.locator('.post-header [data-post-views]')).toHaveText('12 次浏览');
+
+    await page.goto(origin + secondPath);
+    await expect(page.locator('.post-header [data-post-views]')).toHaveText('1 次浏览');
   } finally {
     await server.stop();
   }

@@ -17,7 +17,7 @@ const { posts, fullDate = false } = Astro.props;
       <li>
         <FormattedDate date={p.data.pubDate} withYear={fullDate} />
         <a class="title" href={postUrl(p)}>
-          {p.data.title}
+          <span class="title-text">{p.data.title}</span>
           {p.data.draft && <span class="draft">草稿</span>}
         </a>
         <span class="cat">
