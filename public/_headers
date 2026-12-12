@@ -17,3 +17,8 @@
 # OG 卡片按文章 URL 命名，改标题后会重新生成
 /og/*
   Cache-Control: public, max-age=86400
+
+# Giscus 自定义主题 CSS 需要跨源供 https://giscus.app iframe 加载
+/giscus/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400, must-revalidate

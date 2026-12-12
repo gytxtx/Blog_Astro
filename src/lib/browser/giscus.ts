@@ -1,4 +1,4 @@
-import { THEMES } from './theme';
+import { THEMES } from './theme.ts';
 
 const ORIGIN = 'https://giscus.app';
 const ATTRIBUTES: Record<string, string> = {
@@ -9,9 +9,20 @@ const ATTRIBUTES: Record<string, string> = {
   // 元素进入视口才插入脚本，此时立即加载 iframe，超时从真正请求时开始计算。
   'data-loading': 'eager',
 };
-const theme = () => document.documentElement.dataset.theme === THEMES.dark.name ? 'transparent_dark' : 'light';
+/**
+ * HTTPS 部署环境使用与本站配色一致的自定义主题 CSS；
+ * 本地 HTTP 预览环境回退到 Giscus 内置主题，避免 iframe 拒绝加载非 HTTPS 样式。
+ */
+export function resolveGiscusTheme(isDark: boolean, origin: string = location.origin): string {
+  const mode = isDark ? 'dark' : 'light';
+  if (origin.startsWith('https://')) return `${origin}/giscus/${mode}.css`;
+  return isDark ? 'transparent_dark' : 'light';
+}
+const theme = () => resolveGiscusTheme(document.documentElement.dataset.theme === THEMES.dark.name);
 
-class GiscusComments extends HTMLElement {
+const BaseElement = (globalThis.HTMLElement ?? class {}) as typeof HTMLElement;
+
+class GiscusComments extends BaseElement {
   #connection?: AbortController;
   #observer?: IntersectionObserver;
   #timer?: number;
@@ -97,4 +108,6 @@ class GiscusComments extends HTMLElement {
   }
 }
 
-if (!customElements.get('giscus-comments')) customElements.define('giscus-comments', GiscusComments);
+if (typeof customElements !== 'undefined' && !customElements.get('giscus-comments')) {
+  customElements.define('giscus-comments', GiscusComments);
+}

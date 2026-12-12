@@ -1,0 +1,158 @@
+/*!
+ * Giscus 深色自定义主题（方案 A — 纯净）
+ * 配色与 src/lib/browser/theme.ts 深色令牌保持一致。
+ */
+
+main {
+  --color-prettylights-syntax-comment: #aaafb8;
+  --color-prettylights-syntax-constant: #86adff;
+  --color-prettylights-syntax-entity: #d2a8ff;
+  --color-prettylights-syntax-storage-modifier-import: #f2f3f5;
+  --color-prettylights-syntax-entity-tag: #7ee787;
+  --color-prettylights-syntax-keyword: #ff7b72;
+  --color-prettylights-syntax-string: #a5d6ff;
+  --color-prettylights-syntax-variable: #ffa657;
+  --color-prettylights-syntax-brackethighlighter-unmatched: #f85149;
+  --color-prettylights-syntax-invalid-illegal-text: #f2f3f5;
+  --color-prettylights-syntax-invalid-illegal-bg: #8e1519;
+  --color-prettylights-syntax-carriage-return-text: #f2f3f5;
+  --color-prettylights-syntax-carriage-return-bg: #b62324;
+  --color-prettylights-syntax-string-regexp: #7ee787;
+  --color-prettylights-syntax-markup-list: #f2cc60;
+  --color-prettylights-syntax-markup-heading: #86adff;
+  --color-prettylights-syntax-markup-italic: #f2f3f5;
+  --color-prettylights-syntax-markup-bold: #f2f3f5;
+  --color-prettylights-syntax-markup-deleted-text: #ffdcd7;
+  --color-prettylights-syntax-markup-deleted-bg: #67060c;
+  --color-prettylights-syntax-markup-inserted-text: #aff5b4;
+  --color-prettylights-syntax-markup-inserted-bg: #033a16;
+  --color-prettylights-syntax-markup-changed-text: #ffdfb6;
+  --color-prettylights-syntax-markup-changed-bg: #5a1e02;
+  --color-prettylights-syntax-markup-ignored-text: #f2f3f5;
+  --color-prettylights-syntax-markup-ignored-bg: #263044;
+  --color-prettylights-syntax-meta-diff-range: #d2a8ff;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #676d78;
+
+  --color-btn-text: #f2f3f5;
+  --color-btn-bg: #26282d;
+  --color-btn-border: #393c42;
+  --color-btn-shadow: none;
+  --color-btn-inset-shadow: none;
+  --color-btn-hover-bg: #2f3238;
+  --color-btn-hover-border: #86adff;
+  --color-btn-active-bg: #263044;
+  --color-btn-active-border: #86adff;
+  --color-btn-selected-bg: #263044;
+
+  --color-btn-primary-text: #1c1d20;
+  --color-btn-primary-bg: #86adff;
+  --color-btn-primary-border: #86adff;
+  --color-btn-primary-shadow: none;
+  --color-btn-primary-inset-shadow: none;
+  --color-btn-primary-hover-bg: #a3c2ff;
+  --color-btn-primary-hover-border: #a3c2ff;
+  --color-btn-primary-selected-bg: #a3c2ff;
+  --color-btn-primary-selected-shadow: none;
+  --color-btn-primary-disabled-text: rgba(28, 29, 32, 0.65);
+  --color-btn-primary-disabled-bg: rgba(134, 173, 255, 0.45);
+  --color-btn-primary-disabled-border: transparent;
+
+  --color-action-list-item-default-hover-bg: rgba(134, 173, 255, 0.1);
+  --color-segmented-control-bg: #25272b;
+  --color-segmented-control-button-bg: #26282d;
+  --color-segmented-control-button-selected-border: #393c42;
+
+  --color-fg-default: #f2f3f5;
+  --color-fg-muted: #aaafb8;
+  --color-fg-subtle: #8b919c;
+  --color-canvas-default: #1c1d20;
+  --color-canvas-overlay: #26282d;
+  --color-canvas-inset: #26282d;
+  --color-canvas-subtle: #25272b;
+  --color-border-default: #393c42;
+  --color-border-muted: #2f3238;
+  --color-neutral-muted: rgba(170, 175, 184, 0.16);
+
+  --color-accent-fg: #86adff;
+  --color-accent-emphasis: #86adff;
+  --color-accent-muted: rgba(134, 173, 255, 0.35);
+  --color-accent-subtle: #263044;
+  --color-success-fg: #3fb950;
+  --color-attention-fg: #d29922;
+  --color-attention-muted: rgba(187, 128, 9, 0.4);
+  --color-attention-subtle: rgba(187, 128, 9, 0.15);
+  --color-danger-fg: #f85149;
+  --color-danger-muted: rgba(248, 81, 73, 0.4);
+  --color-danger-subtle: rgba(248, 81, 73, 0.15);
+
+  --color-primer-shadow-inset: none;
+  --color-scale-gray-7: #26282d;
+  --color-scale-blue-8: #263044;
+
+  --color-social-reaction-bg-hover: #2f3238;
+  --color-social-reaction-bg-reacted-hover: #303d57;
+
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Arial, 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+}
+
+main .gsc-main {
+  gap: 1.25rem;
+}
+
+main .gsc-comment-box,
+main .gsc-comment > .color-bg-primary,
+main .gsc-timeline .gsc-comment,
+main .gsc-reply-box {
+  border-radius: 6px;
+}
+
+main .gsc-comment-box {
+  background-color: var(--color-canvas-inset);
+}
+
+main .gsc-comment-box-tabs {
+  background-color: var(--color-canvas-subtle);
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+}
+
+main .gsc-comment-box-textarea {
+  background-color: var(--color-canvas-inset);
+  border-radius: 6px;
+  line-height: 1.75;
+}
+
+main .gsc-comment-box-textarea:focus,
+main .gsc-comment-box-textarea:focus-visible,
+main :is(a, button, summary, input, textarea):focus-visible {
+  outline: 2px solid var(--color-accent-fg);
+  outline-offset: 2px;
+}
+
+main .btn,
+main .gsc-social-reaction-summary-item,
+main .gsc-direct-reaction-button {
+  border-radius: 6px;
+}
+
+main .gsc-comment-content {
+  font-size: 0.9375rem;
+  line-height: 1.8;
+}
+
+main .gsc-comment-content code,
+main .gsc-comment-content pre {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+main .gsc-comment-content blockquote {
+  border-left: 3px solid var(--color-accent-fg);
+  color: #c6cad2;
+}
+
+main .gsc-loading-image {
+  background-image: none;
+}
