@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { findEntry } from './post-list';
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/*', (route) => route.request().url().startsWith('http://127.0.0.1:4322')
@@ -26,14 +27,16 @@ test('调整标题动效令牌后，放大与缩小的淡变交接跟随总时�
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
   // 单字标题在列表和文章内均不换行，可以覆盖缩小时的延后交接。
-  await page.getByRole('link', { name: '猫', exact: true }).click();
+  const entry = await findEntry(page, '/article/2026/09/cat/');
+  const list = page.url();
+  await entry.click();
   await expect.poll(() => titleAnimations(page)).toEqual(expect.arrayContaining([
     expect.objectContaining({ name: 'vt-title-grow-new', duration: 1000 }),
     expect.objectContaining({ name: 'vt-title-fade-out', duration: 200, delay: 0 }),
   ]));
   await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {}))));
   await page.goBack();
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL(list);
   await expect.poll(() => titleAnimations(page)).toEqual(expect.arrayContaining([
     expect.objectContaining({ name: 'vt-title-grow-old', duration: 1000 }),
     expect.objectContaining({ name: 'vt-title-fade-out', duration: 120, delay: 880 }),

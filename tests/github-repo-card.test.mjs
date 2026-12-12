@@ -1,19 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createMarkdownProcessor } from '@astrojs/markdown-remark';
-import remarkBreaks from 'remark-breaks';
-import remarkDirective from 'remark-directive';
-import { parseGitHubRepo, renderGitHubRepoCard } from '../src/lib/github-repo-card.mjs';
-import remarkGitHubRepoCard from '../src/lib/remark-github-repo-card.mjs';
-import remarkReadingStats from '../src/lib/remark-reading-stats.mjs';
-import remarkContentCards from '../src/lib/remark-content-cards.mjs';
-
-const renderer = await createMarkdownProcessor({
-  syntaxHighlight: false,
-  smartypants: false,
-  remarkPlugins: [remarkDirective, remarkBreaks, remarkReadingStats,
-    [remarkContentCards, { site: 'https://blog.gytxtx.top' }], remarkGitHubRepoCard],
-});
+import { renderer } from './markdown.mjs';
+import { parseGitHubRepo, renderGitHubRepoCard } from '../src/lib/markdown/github-repo-card.mjs';
 
 test('仓库解析限制目标站点，拒绝子页面、注入和路径穿越', () => {
   assert.deepEqual(parseGitHubRepo('https://github.com/gytxtx/OpenJBD/'), parseGitHubRepo('gytxtx/OpenJBD'));
@@ -24,18 +12,16 @@ test('仓库解析限制目标站点，拒绝子页面、注入和路径穿越',
   ]) assert.throws(() => parseGitHubRepo(value), undefined, value);
 });
 
-test('服务端输出保留可访问链接，对自定义简介转义，零统计仍有效', () => {
+test('服务端输出保留可访问链接，对自定义简介转义，统计加载前隐藏占位', () => {
   const html = renderGitHubRepoCard({
     repo: 'gytxtx/OpenJBD', description: '<img src=x onerror="alert(1)"> & text',
-    stars: 0, forks: 0, fetchMetadata: false,
   });
   assert.ok(html.includes('href="https://github.com/gytxtx/OpenJBD"'));
-  assert.ok(html.includes('data-fetch="false"'));
   assert.ok(!html.includes('<img'));
   assert.ok(html.includes('&lt;img'));
   assert.ok(html.includes('&amp; text'));
-  assert.ok(html.includes('data-metric="star" aria-label="0 个星标"'));
-  assert.ok(html.includes('data-metric="fork" aria-label="0 个分支"'));
+  assert.ok(html.includes('data-metric="star" hidden'));
+  assert.ok(html.includes('data-metric="fork" hidden'));
 });
 
 test('实际 Markdown 管线将独占一段的标记链接转为卡片', async () => {

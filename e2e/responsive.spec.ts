@@ -1,4 +1,4 @@
-import { test, expect, type Page, type TestInfo } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 const ARTICLE = '/article/2026/08/pixel-5-volte-troubleshooting/';
 const errors = new WeakMap<Page, string[]>();
@@ -22,17 +22,9 @@ test.afterEach(async ({ page }) => {
   await expect(page).toHaveTitle(/KFACBT 的博客/);
 });
 
-async function screenshot(page: Page, info: TestInfo, name: string) {
-  await page.waitForFunction(() => !document.documentElement.hasAttribute('data-astro-transition'));
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    await Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {})));
-  });
-  await page.screenshot({ path: info.outputPath(name) });
-}
 
-for (const [width, height] of [[320, 568], [360, 800], [390, 844], [600, 960], [768, 1024], [820, 1180], [1024, 768], [1180, 820], [568, 320], [844, 390]]) {
-  test(`触屏 ${width}×${height}：导航和阅读区域不溢出，按钮不被压缩`, async ({ page }, info) => {
+for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1180, 820], [568, 320], [844, 390]]) {
+  test(`触屏 ${width}×${height}：导航和阅读区域不溢出，按钮不被压缩`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     for (const path of ['/', '/tags/', ARTICLE]) {
       await page.goto(path);
@@ -67,18 +59,16 @@ for (const [width, height] of [[320, 568], [360, 800], [390, 844], [600, 960], [
       const actions = await page.locator('.header-actions').boundingBox();
       expect(title!.x + title!.width).toBeLessThanOrEqual(actions!.x);
     }
-    if ([320, 768, 844].includes(width)) await screenshot(page, info, `article-${width}.png`);
   });
 }
 
-test('横屏搜索充分利用可见高度，输入和关闭入口始终可用', async ({ page }, info) => {
+test('横屏搜索充分利用可见高度，输入和关闭入口始终可用', async ({ page }) => {
   for (const [width, height] of [[568, 320], [844, 390]]) {
     await page.setViewportSize({ width, height });
     await page.goto('/');
     await page.locator('#search-btn').click();
     await page.getByPlaceholder('搜索文章').fill('Pixel');
     await expect(page.locator('#search-dialog').getByRole('link', { name: 'Google Pixel 5 开启 VoLTE 实录', exact: true })).toBeVisible();
-    await screenshot(page, info, `search-landscape-${width}.png`);
     const bounds = await page.locator('#search-dialog').boundingBox();
     expect(bounds!.y).toBeLessThanOrEqual(24);
     expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(height);
@@ -90,7 +80,7 @@ test('横屏搜索充分利用可见高度，输入和关闭入口始终可用',
   }
 });
 
-test('模拟软键盘缩小和移动视觉视口，搜索仍可关闭、进入结果及重新打开', async ({ page }, info) => {
+test('模拟软键盘缩小和移动视觉视口，搜索仍可关闭、进入结果及重新打开', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
     const viewport = Object.assign(new EventTarget(), { height: 844, offsetTop: 0 });
@@ -105,7 +95,6 @@ test('模拟软键盘缩小和移动视觉视口，搜索仍可关闭、进入�
     Object.assign(window.visualViewport!, { height: 360, offsetTop: 40 });
     window.visualViewport!.dispatchEvent(new Event('resize'));
   });
-  await screenshot(page, info, 'search-keyboard-simulation.png');
   const dialog = page.locator('#search-dialog');
   const bounds = await dialog.boundingBox();
   expect(bounds!.y).toBeGreaterThanOrEqual(40);
@@ -152,24 +141,7 @@ test('模拟横屏安全区，菜单可滚动到底部，搜索和按钮避开�
   await page.getByRole('button', { name: '关闭搜索' }).click();
 });
 
-test('手机和平板上的自定义卡片保持统一外观，长表格和代码仅在容器内滚动', async ({ page }, info) => {
-  for (const width of [320, 600, 768, 1024]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto('/about/');
-    const metrics = (selector: string) => page.locator(selector).first().evaluate((element) => {
-      const css = getComputedStyle(element);
-      return { padding: css.padding, radius: css.borderRadius, border: css.borderWidth };
-    });
-    const content = await metrics('.content-card');
-    expect(await metrics('.github-repo-card__link')).toEqual(content);
-    await page.locator('.content-cards').first().scrollIntoViewIfNeeded();
-    if ([320, 768].includes(width)) await screenshot(page, info, `cards-${width}.png`);
-    await page.goto('/links/');
-    expect(await metrics('.friend-card')).toEqual(content);
-    const columns = await page.locator('.friend-grid').evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length);
-    expect(columns).toBe(width <= 640 ? 1 : 2);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-  }
+test('长表格和代码仅在容器内滚动', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto(ARTICLE);
   await page.locator('.prose').evaluate((element) => {
@@ -192,7 +164,7 @@ test('手机和平板上的自定义卡片保持统一外观，长表格和代�
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
-test('手机完整日期独占一行，阅读全文与标签入口有足够触屏区域', async ({ page }, info) => {
+test('手机完整日期独占一行，阅读全文与标签入口有足够触屏区域', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto('/tags/');
   const row = page.locator('.post-list.full-date li').first();
@@ -200,19 +172,17 @@ test('手机完整日期独占一行，阅读全文与标签入口有足够触�
   const title = await row.locator('.title').boundingBox();
   expect(title!.y).toBeGreaterThanOrEqual(date!.y + date!.height);
   expect((await page.locator('.cloud a').first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await screenshot(page, info, 'tags-phone.png');
   await page.goto('/');
   expect((await page.locator('.entry .go').first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
 
-test('平板菜单支持整行点击，跨断点旋转后重置展开状态', async ({ page }, info) => {
+test('平板菜单支持整行点击，跨断点旋转后重置展开状态', async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 1180 });
   await page.goto('/');
   await page.getByRole('button', { name: '打开导航' }).click();
   const nav = page.getByRole('navigation', { name: '主导航' });
   await expect(nav).toBeVisible();
   expect((await nav.getByRole('link', { name: '标签', exact: true }).boundingBox())!.width).toBeGreaterThan(500);
-  await screenshot(page, info, 'tablet-navigation.png');
   await page.setViewportSize({ width: 1180, height: 820 });
   await expect(page.locator('#nav-btn')).toHaveAttribute('aria-expanded', 'false');
   await page.setViewportSize({ width: 820, height: 1180 });

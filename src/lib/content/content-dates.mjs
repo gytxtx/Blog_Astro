@@ -4,17 +4,17 @@
  * 首次入库是历史基线，不把导入时间伪装成旧文章的更新时间。
  */
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { load as loadYaml } from 'js-yaml';
 import ts from 'typescript';
-import historicalUpdates from '../data/content-date-baselines.json' with { type: 'json' };
+import historicalUpdates from '../../data/content-date-baselines.json' with { type: 'json' };
 import { articleUrl } from './post-url.mjs';
 
 /** front matter 只声明本站真正读取的字段，其余键保留为未知值。 */
-/** @typedef {Record<string, unknown> & { pubDate?: string | Date, slug?: string, heroImage?: string, date?: any }} Frontmatter */
+/** @typedef {Record<string, unknown> & { pubDate?: string | Date, slug?: string, heroImage?: string, categories?: string[], date?: any }} Frontmatter */
 /** @typedef {{ created?: Date, modified?: Date, updated?: Date }} ContentDates */
-/** @typedef {{ hash: string, date: Date, tree: Map<string, string>, renames: Map<string, string> }} Revision */
+/** @typedef {{ date: Date, tree: Map<string, string>, renames: Map<string, string> }} Revision */
 /** @typedef {{ revisions: Revision[], blobs: Map<string, string> }} History */
 /** @typedef {{ revision: Revision, sourcePath: string, source: string, signature: string }} Snapshot */
 
@@ -43,7 +43,7 @@ const validDate = (value) => {
 const latest = (...dates) => dates.filter((date) => date !== undefined).sort((a, b) => b.valueOf() - a.valueOf())[0];
 
 /** @param {string} source */
-function markdown(source) {
+export function markdown(source) {
   const text = normalize(source);
   const match = text.match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
   const data = /** @type {Frontmatter} */ (match ? loadYaml(match[1]) ?? {} : {});
@@ -139,18 +139,18 @@ function readHistory(root, shallow) {
   if (shallow !== 'false') {
     throw new Error('浅克隆缺少完整历史，请使用 git fetch --unshallow（CI 使用 fetch-depth: 0）');
   }
-  const lines = git(root, ['log', '--first-parent', '--reverse', '--format=%H%x09%cI%x09%P', 'HEAD']).trim().split('\n');
+  // -z 已用 NUL 分隔每个路径。提交时间前再加一个 NUL，以双 NUL 划分提交。
+  // 一次读取全部差异，合并只与第一父提交比较，文件名中的换行不会干扰解析。
+  const log = git(root, ['log', '--first-parent', '--diff-merges=first-parent', '--reverse', '--root',
+    '--raw', '-z', '--no-abbrev', '-M', '--format=%x00%cI', 'HEAD']);
   /** @type {Revision[]} */
   const revisions = [];
   /** @type {Map<string, string>} */
   let tree = new Map();
   /** @type {Set<string>} */
   const textIds = new Set();
-  for (const line of lines) {
-    const [hash, timestamp, parents] = line.split('\t');
-    const parent = parents?.split(' ')[0];
-    const args = ['diff-tree', '--no-commit-id', '--raw', '-z', '-r', '--no-abbrev', '-M'];
-    const fields = git(root, [...args, ...(parent ? [parent, hash] : ['--root', hash])]).split('\0');
+  for (const record of log.slice(1).split('\0\0')) {
+    const [timestamp, ...fields] = record.split('\0');
     tree = new Map(tree);
     /** @type {Map<string, string>} */
     const renames = new Map();
@@ -167,7 +167,7 @@ function readHistory(root, shallow) {
       if ((newPath.startsWith('src/content/blog/') && newPath.endsWith('.md')) ||
           Object.values(TOP_PAGES).some((aliases) => aliases.includes(newPath)) || newPath === FRIENDS) textIds.add(newId);
     }
-    revisions.push({ hash, date: new Date(timestamp), tree, renames });
+    revisions.push({ date: new Date(timestamp), tree, renames });
   }
   // 一次批量读取文本 blob；图片只比较 Git 对象 ID，无须解码或读取二进制。
   const ids = [...textIds].filter((id) => !/^0+$/.test(id));
@@ -227,19 +227,6 @@ function historyDates(history, currentPath, aliases, baselines) {
   return { created, modified: latest(created, updated), updated: updated && updated > created ? updated : undefined };
 }
 
-/** @param {string} dir @returns {string[]} */
-function listMarkdown(dir) {
-  try {
-    return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-      const file = path.join(dir, entry.name);
-      return entry.isDirectory() ? listMarkdown(file) : entry.name.endsWith('.md') ? [file] : [];
-    });
-  } catch (error) {
-    if (/** @type {NodeJS.ErrnoException} */ (error).code === 'ENOENT') return [];
-    throw error;
-  }
-}
-
 /** 注入仓库路径和警告接收器，便于用临时 Git 仓库验证真实提交历史。 */
 /**
  * @param {string} root
@@ -293,12 +280,12 @@ export function createContentDates(root, { warn = console.warn, baselines = hist
       refresh();
       /** @type {Map<string, ContentDates>} */
       const pages = new Map();
-      for (const file of listMarkdown(path.join(root, 'src/content/blog'))) {
-        const { data } = markdown(readFileSync(file, 'utf8'));
+      for (const file of globSync('src/content/blog/**/*.md', { cwd: root })) {
+        const { data } = markdown(readFileSync(path.join(root, file), 'utf8'));
         const published = validDate(data.pubDate);
         if (!published || !data.slug) continue;
         const url = articleUrl(published, String(data.slug));
-        const sourcePath = path.relative(root, file).split(path.sep).join('/');
+        const sourcePath = file.split(path.sep).join('/');
         pages.set(url, datesFor(sourcePath, [], data));
       }
       for (const [url, aliases] of Object.entries(TOP_PAGES)) pages.set(url, datesFor(aliases[0], aliases));
@@ -307,10 +294,13 @@ export function createContentDates(root, { warn = console.warn, baselines = hist
   };
 }
 
-/** @type {ReturnType<typeof createContentDates> | undefined} */
-let defaultDates;
+// 构建时源码固定，布局与 sitemap 各自在其模块实例内复用日期表。
+// 开发服务器保留 Git 历史缓存，每次查询重新匹配当前文章路径。
+const dates = createContentDates(process.cwd());
+/** @type {Map<string, ContentDates> | undefined} */
+let pages;
 /** @param {string} pathname */
 export function getPageDates(pathname) {
-  defaultDates ??= createContentDates(process.cwd());
-  return defaultDates.all().get(pathname) ?? {};
+  if (!pages || import.meta.env?.DEV) pages = dates.all();
+  return pages.get(pathname) ?? {};
 }

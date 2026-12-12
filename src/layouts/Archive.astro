@@ -1,10 +1,9 @@
 ---
 import Base from './Base.astro';
-import ArchiveHead from '../components/ArchiveHead.astro';
 import PostList from '../components/PostList.astro';
 import Pager from '../components/Pager.astro';
 import { SITE } from '../consts';
-import type { Post } from '../lib/posts';
+import type { Post } from '../lib/content/posts';
 
 interface Props {
   year: number;
@@ -21,7 +20,18 @@ const pageTitle = current === 1 ? `${year} 年文章` : `${year} 年文章 - 第
 
 <Base title={`${pageTitle} - ${SITE.title}`} description={`${year} 年发布的所有文章`}>
   <div class="content">
-    <ArchiveHead year={year} years={years} />
+    <header class="page-head">
+      <h1>归档</h1>
+      <nav class="years" aria-label="按年份">
+        {
+          years.map((y) => (
+            <a href={`/archive/${y}/`} aria-current={y === year ? 'page' : undefined}>
+              {y}
+            </a>
+          ))
+        }
+      </nav>
+    </header>
     <h2 class="group-head">{year}<span>{total} 篇</span></h2>
     <PostList posts={posts} />
     <Pager current={current} total={totalPages} base={`/archive/${year}`} />

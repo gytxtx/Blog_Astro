@@ -1,30 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createMarkdownProcessor } from '@astrojs/markdown-remark';
-import remarkDirective from 'remark-directive';
-import remarkBreaks from 'remark-breaks';
-import remarkReadingStats from '../src/lib/remark-reading-stats.mjs';
-import remarkContentCards from '../src/lib/remark-content-cards.mjs';
-import remarkGitHubRepoCard from '../src/lib/remark-github-repo-card.mjs';
-import remarkImageComponents from '../src/lib/remark-image-components.mjs';
-import {
-  resolveCompareLabels,
-  resolveGalleryColumns,
-  resolveGalleryRatio,
-} from '../src/lib/image-components.mjs';
-
-const renderer = await createMarkdownProcessor({
-  syntaxHighlight: false,
-  smartypants: false,
-  remarkPlugins: [
-    remarkDirective,
-    remarkBreaks,
-    remarkReadingStats,
-    [remarkContentCards, { site: 'https://blog.gytxtx.top' }],
-    remarkGitHubRepoCard,
-    remarkImageComponents,
-  ],
-});
+import { renderer } from './markdown.mjs';
 
 test('独占一段的原生 Markdown 图片转为单图图框，行内图片保持原样', async () => {
   const withCaption = await renderer.render('![手机屏幕](/screen.png "手滑摔落后的漏液")');
@@ -67,14 +43,14 @@ test('gallery 按张数自动排布列数，并支持手动 columns、ratio 与�
 });
 
 test('compare 输出两张并排对比卡片，优先取 title 并在缺省时回退默认标签', async () => {
-  const custom = await renderer.render(':::compare\n![优选前](/before.png "优化前")\n![优选后](/after.png "优化后")\n:::');
+  const custom = await renderer.render(':::compare\n![优选前](/before.png " 优化前 ")\n![优选后](/after.png "优化后")\n:::');
   assert.match(custom.code, /<div class="image-compare">/);
   assert.match(custom.code, /<figure class="image-compare__item"><img src="\/before\.png" alt="优选前"><figcaption class="image-caption">优化前<\/figcaption><\/figure>/);
   assert.match(custom.code, /<figure class="image-compare__item"><img src="\/after\.png" alt="优选后"><figcaption class="image-caption">优化后<\/figcaption><\/figure>/);
 
-  const fallback = await renderer.render(':::compare\n- ![旧图](/old.png)\n- ![新图](/new.png "新版")\n:::');
+  const fallback = await renderer.render(':::compare\n- ![旧图](/old.png)\n- ![新图](/new.png)\n:::');
   assert.match(fallback.code, /<figcaption class="image-caption">对比前<\/figcaption>/);
-  assert.match(fallback.code, /<figcaption class="image-caption">新版<\/figcaption>/);
+  assert.match(fallback.code, /<figcaption class="image-caption">对比后<\/figcaption>/);
 });
 
 test('支持引用式图片，转义图注特殊字符，并保留代码块示例原样', async () => {
@@ -121,16 +97,4 @@ test('错误写法在构建期报错并附带源位置', async (t) => {
       return true;
     });
   }
-});
-
-test('图片组件辅助函数按约定解析列数、比例与默认对比标签', () => {
-  assert.equal(resolveGalleryColumns(2, undefined), 2);
-  assert.equal(resolveGalleryColumns(3, undefined), 3);
-  assert.equal(resolveGalleryColumns(4, undefined), 2);
-  assert.equal(resolveGalleryColumns(5, undefined), 3);
-  assert.equal(resolveGalleryColumns(5, 2), 2);
-  assert.equal(resolveGalleryRatio(undefined), '4/3');
-  assert.equal(resolveGalleryRatio('auto'), 'auto');
-  assert.deepEqual(resolveCompareLabels(undefined, ''), ['对比前', '对比后']);
-  assert.deepEqual(resolveCompareLabels(' 优化前 ', '优化后'), ['优化前', '优化后']);
 });

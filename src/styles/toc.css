@@ -1,4 +1,4 @@
-/* 桌面侧栏与顶栏目录的呈现；当前章节跟踪见 lib/toc-tracking.ts。 */
+/* 桌面侧栏与顶栏目录的呈现；当前章节跟踪见 lib/browser/toc-tracking.ts。 */
 .toc {
   position: sticky;
   top: calc(var(--header-height) + 2rem);

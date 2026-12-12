@@ -2,7 +2,7 @@
 interface Window {
   PagefindUI?: new (options: Record<string, unknown>) => { destroy?: () => void };
   __applyTheme?: (doc?: Document) => void;
-  __setTheme?: (mode: import('./lib/theme').ThemeMode) => void;
+  __setTheme?: (mode: import('./lib/browser/theme').ThemeMode) => void;
 }
 
 // subset-font 只提供 JavaScript 实现，没有类型声明

@@ -1,4 +1,4 @@
-/* 图片展示组件（单图图框、多图画廊、前后对比）：供 Markdown 与 Astro 组件共用。 */
+/* 图片展示组件（单图图框、多图画廊、前后对比），由 Markdown 插件生成。 */
 
 .image-caption {
   margin-top: var(--space-2);

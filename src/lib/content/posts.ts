@@ -1,27 +1,19 @@
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import { formatContentDate } from './content-date-display.mjs';
 import { articleUrl } from './post-url.mjs';
 export { categorySlug } from './post-groups';
 
 export type Post = CollectionEntry<'blog'>;
 
-export const PAGE_SIZE = 10;
+export { PAGE_SIZE } from '../../consts';
 
 /** 文章地址按年、月分层，slug 统一小写；日期取 front matter 的 pubDate（UTC）。 */
 export function postUrl(post: Post): string {
   return articleUrl(post.data.pubDate, post.data.slug);
 }
-/** 迁移前的日级地址：用于旧链接跳转、既有评论标识和分享图地址。 */
-export function legacyPostUrl(post: Post): string {
-  const d = post.data.pubDate;
-  const y = d.getUTCFullYear();
-  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(d.getUTCDate()).padStart(2, '0');
-  return `/blog/${y}/${m}/${day}/${post.data.slug}/`;
-}
-
+/** 评论标识与分享图保留原始 slug 和 UTC 日，不再据此生成跳转。 */
 export function postOgPath(post: Post): string {
-  return legacyPostUrl(post).replace('/blog/', '').replace(/\/$/, '');
+  return post.data.pubDate.toISOString().slice(0, 10).replaceAll('-', '/') + '/' + post.data.slug;
 }
 
 const byDateDesc = (a: Post, b: Post) =>
@@ -77,17 +69,17 @@ export function excerpt(post: Post, max = 100): string {
   return text.length > max ? `${text.slice(0, max)}…` : text;
 }
 
-/** 阅读时间（分钟）：front matter 的 readtime 优先，否则取 remark-reading-stats 的估算 */
-export async function readingTime(post: Post): Promise<number> {
-  if (post.data.readtime) return post.data.readtime;
-  const { remarkPluginFrontmatter } = await render(post);
-  return remarkPluginFrontmatter.minutes ?? 1;
+/** glob 已在导入 Markdown 时计算统计数据，列表无需再渲染正文。 */
+function readingStats(post: Post) {
+  return post.rendered?.metadata?.frontmatter as { minutes?: number; words?: number } | undefined;
 }
 
-/** 字数：汉字 + 英文单词，不含代码块（remark-reading-stats） */
-export async function wordCount(post: Post): Promise<number> {
-  const { remarkPluginFrontmatter } = await render(post);
-  return remarkPluginFrontmatter.words ?? 0;
+export function readingTime(post: Post): number {
+  return post.data.readtime || readingStats(post)?.minutes || 1;
+}
+
+export function wordCount(post: Post): number {
+  return readingStats(post)?.words ?? 0;
 }
 
 /** "3,456 字" */

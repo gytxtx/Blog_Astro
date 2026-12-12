@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { categorySlug, groupPostsByYear, groupPostsByCategory, groupPostsByTag } from '../src/lib/post-groups.ts';
+import { categorySlug, groupPostsByYear, groupPostsByCategory, groupPostsByTag } from '../src/lib/content/post-groups.ts';
 
 const post = (id, date, categories = [], tags = []) => ({ id, data: { pubDate: new Date(date), categories, tags } });
 

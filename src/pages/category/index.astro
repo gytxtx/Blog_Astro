@@ -1,8 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
-import { getPosts } from '../../lib/posts';
-import { groupPostsByCategory } from '../../lib/post-groups';
+import { getPosts } from '../../lib/content/posts';
+import { groupPostsByCategory } from '../../lib/content/post-groups';
 import { SITE } from '../../consts';
 
 // 分类名称和文章标题为主，篇数为辅助；复用 page-head、cloud、group-head 的字号、间距与明暗主题。

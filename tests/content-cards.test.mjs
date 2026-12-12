@@ -1,18 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createMarkdownProcessor } from '@astrojs/markdown-remark';
-import remarkDirective from 'remark-directive';
-import remarkBreaks from 'remark-breaks';
-import remarkContentCards from '../src/lib/remark-content-cards.mjs';
-import remarkReadingStats from '../src/lib/remark-reading-stats.mjs';
-import remarkGitHubRepoCard from '../src/lib/remark-github-repo-card.mjs';
-
-const renderer = await createMarkdownProcessor({
-  syntaxHighlight: false,
-  smartypants: false,
-  remarkPlugins: [remarkDirective, remarkBreaks, remarkReadingStats,
-    [remarkContentCards, { site: 'https://blog.gytxtx.top' }], remarkGitHubRepoCard],
-});
+import { renderer } from './markdown.mjs';
 const group = (items, attributes = '') => `:::cards${attributes}\n${items}\n:::`;
 
 test('约定语法输出静态图标、上方描述与下方主标题，整卡链接且不嵌套锚点', async () => {

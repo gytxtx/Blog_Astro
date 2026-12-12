@@ -2,14 +2,14 @@
 import Base from '../layouts/Base.astro';
 import PostCard from '../components/PostCard.astro';
 import Pager from '../components/Pager.astro';
-import { getPostsForIndex, wordCount, PAGE_SIZE } from '../lib/posts';
+import { getPostsForIndex, wordCount, PAGE_SIZE } from '../lib/content/posts';
 import { SITE } from '../consts';
 
 const posts = await getPostsForIndex();
 const totalPages = Math.ceil(posts.length / PAGE_SIZE);
 const pagePosts = posts.slice(0, PAGE_SIZE);
 const years = posts.map((p) => p.data.pubDate.getUTCFullYear());
-const totalWords = (await Promise.all(posts.map(wordCount))).reduce((a, b) => a + b, 0);
+const totalWords = posts.reduce((total, post) => total + wordCount(post), 0);
 ---
 
 <Base title={SITE.title} description={SITE.description}>

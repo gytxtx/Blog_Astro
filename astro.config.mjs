@@ -4,19 +4,14 @@ import expressiveCode from 'astro-expressive-code';
 import sitemap from '@astrojs/sitemap';
 import icon from 'astro-icon';
 import { unified } from '@astrojs/markdown-remark';
-import remarkBreaks from 'remark-breaks';
-import remarkDirective from 'remark-directive';
-import remarkNoLegacyIcons from './src/lib/remark-no-legacy-icons.mjs';
-import remarkReadingStats from './src/lib/remark-reading-stats.mjs';
-import remarkContentCards from './src/lib/remark-content-cards.mjs';
-import remarkGitHubRepoCard from './src/lib/remark-github-repo-card.mjs';
-import remarkImageComponents from './src/lib/remark-image-components.mjs';
-import ecReadingModePlugin from './src/lib/ec-reading-mode.mjs';
+import { remarkPlugins } from './src/lib/markdown/plugins.mjs';
+import ecReadingModePlugin from './src/lib/markdown/ec-reading-mode.mjs';
 import serifSubset from './src/integrations/serif-subset.mjs';
 import { SITE } from './src/consts.ts';
-import { THEMES } from './src/lib/theme.ts';
-import { getPageDates } from './src/lib/content-dates.mjs';
-import { categoryRedirects } from './src/data/category-redirects.mjs';
+import { THEMES } from './src/lib/browser/theme.ts';
+import { getPageDates } from './src/lib/content/content-dates.mjs';
+import { writeFile } from 'node:fs/promises';
+import { redirects, caseRedirects } from './src/data/redirects.mjs';
 
 const site = SITE.url;
 
@@ -24,19 +19,19 @@ export default defineConfig({
   site,
   // 页面地址统一使用末尾斜杠，动态旧地址直接跳到规范地址。
   trailingSlash: 'always',
-  // 保留旧导航页地址，文章旧地址由 pages/blog/[...slug].astro 统一跳转。
-  redirects: {
-    '/blog': '/',
-    '/blog/page/2': '/page/2/',
-    '/blog/tags': '/tags/',
-    '/blog/about': '/about/',
-    '/blog/links': '/links/',
-    '/blog/category/[category]': '/category/[category]',
-    '/blog/archive/[year]': '/archive/[year]',
-    '/blog/archive/[year]/page/[page]': '/archive/[year]/page/[page]',
-    ...categoryRedirects,
-  },
+  redirects: Object.fromEntries([...redirects].map(([from, to]) => [from.slice(0, -1), to])),
   integrations: [
+    {
+      name: 'legacy-redirects',
+      hooks: {
+        'astro:build:done': async ({ dir }) => {
+          const rules = [...redirects, ...caseRedirects].flatMap(([from, to]) =>
+            [from, from.slice(0, -1)].map((url) => encodeURI(url) + ' ' + encodeURI(to) + ' 301'),
+          );
+          await writeFile(new URL('_redirects', dir), rules.join('\n') + '\n');
+        },
+      },
+    },
     expressiveCode({
       themes: Object.values(THEMES).map((theme) => theme.name),
       // 明暗切换通过 <html data-theme="github-light|github-dark"> 控制
@@ -51,7 +46,7 @@ export default defineConfig({
       filter: (page) => {
         const pathname = new URL(page).pathname;
         return !pathname.startsWith('/blog/') && !/\/page\/\d+\/?$/.test(pathname)
-          && !Object.hasOwn(categoryRedirects, decodeURIComponent(pathname).replace(/\/$/, ''));
+          && !redirects.has(decodeURI(pathname));
       },
       serialize(item) {
         const { modified } = getPageDates(new URL(item.url).pathname);
@@ -64,22 +59,5 @@ export default defineConfig({
     // 标题衬线字体按页面实际用字裁子集并自托管（/fonts/NotoSerifSC-Bold.woff2）
     serifSubset(),
   ],
-  markdown: {
-    // Astro 7 默认处理器是 Sätteri，remark 插件要挂在 unified() 处理器上。
-    // remark-breaks 对应 Material 的 nl2br 扩展（单个换行渲染为 <br>）
-    // remark-reading-stats 往 remarkPluginFrontmatter 写字数 words 与阅读时间 minutes
-    // 本站插件按实际读取到的最小 AST 形状标注（src/lib/remark-mdast.mjs），
-    // 与 unified 的 Root/VFile 完整类型不互通，行为由 tests/*.test.mjs 覆盖。
-    processor: unified({
-      remarkPlugins: /** @type {any[]} */ ([
-        remarkDirective,
-        remarkNoLegacyIcons,
-        remarkBreaks,
-        remarkReadingStats,
-        [remarkContentCards, { site }],
-        remarkGitHubRepoCard,
-        remarkImageComponents,
-      ]),
-    }),
-  },
+  markdown: { processor: unified({ remarkPlugins }) },
 });

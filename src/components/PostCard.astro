@@ -2,16 +2,16 @@
 import { Icon } from 'astro-icon/components';
 import FormattedDate from './FormattedDate.astro';
 import PostViews from './PostViews.astro';
-import { titleMorph, titleTransitionName } from '../lib/transitions';
-import { postUrl, excerpt, categorySlug, readingTime, wordCount, formatWords, type Post } from '../lib/posts';
+import { titleMorph, titleTransitionName } from '../lib/browser/transitions';
+import { postUrl, excerpt, categorySlug, readingTime, wordCount, formatWords, type Post } from '../lib/content/posts';
 
 interface Props {
   post: Post;
 }
 
 const { post } = Astro.props;
-const readtime = await readingTime(post);
-const words = await wordCount(post);
+const readtime = readingTime(post);
+const words = wordCount(post);
 const url = postUrl(post);
 const summary = excerpt(post);
 ---

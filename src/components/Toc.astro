@@ -1,6 +1,6 @@
 ---
 import type { MarkdownHeading } from 'astro';
-import { buildToc } from '../lib/toc';
+import { buildToc, shouldShowToc } from '../lib/content/toc';
 import TocList from './TocList.astro';
 
 interface Props {
@@ -11,12 +11,11 @@ interface Props {
 
 const { headings, variant } = Astro.props;
 const items = buildToc(headings);
-const count = items.reduce((n, item) => n + 1 + item.children.length, 0);
 const chapters = headings.filter((h) => h.depth === 2).length;
 ---
 
 {
-  count >= 3 &&
+  shouldShowToc(headings) &&
     (variant === 'side' ? (
       <nav class="toc" aria-label="目录">
         <p class="toc-title">目录</p>
@@ -31,8 +30,8 @@ const chapters = headings.filter((h) => h.depth === 2).length;
 }
 
 <script>
-  import { onPageLoad } from '../lib/page-lifecycle';
-  import { mountToc } from '../lib/toc-tracking';
+  import { onPageLoad } from '../lib/browser/page-lifecycle';
+  import { mountToc } from '../lib/browser/toc-tracking';
 
   onPageLoad(mountToc);
 </script>

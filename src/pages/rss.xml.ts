@@ -1,7 +1,7 @@
 import rss from '@astrojs/rss';
 import { render } from 'astro:content';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-import { getPosts, postUrl, excerpt } from '../lib/posts';
+import { getPosts, postUrl, excerpt } from '../lib/content/posts';
 import { SITE } from '../consts';
 
 let container;

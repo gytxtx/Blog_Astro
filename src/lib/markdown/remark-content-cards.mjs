@@ -1,5 +1,6 @@
 // @ts-check
-import { createRequire } from 'node:module';
+import { collectDefinitions } from './remark-mdast.mjs';
+import { escape, icons } from './card-html.mjs';
 
 /** @typedef {import('./remark-mdast.mjs').MdFile} MdFile */
 /** @typedef {import('./remark-mdast.mjs').MdNode} MdNode */
@@ -7,11 +8,6 @@ import { createRequire } from 'node:module';
 
 // 内容层级：下方主标题 > 顶部描述与装饰图标；唯一操作是整卡跳转。
 // 样式沿用 --text / --muted / --border / --accent 与现有卡片的间距、圆角。
-const icons = createRequire(import.meta.url)('@iconify-json/lucide/icons.json').icons;
-/** @type {Record<string, string>} */
-const escaped = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-/** @param {unknown} value */
-const escape = (value) => String(value).replace(/[&<>"']/g, (ch) => escaped[ch]);
 /** @param {MdNode} node @param {MdFile} file */
 const source = (node, file) => String(file.value).slice(node.position.start.offset, node.position.end.offset);
 
@@ -90,14 +86,7 @@ export default function remarkContentCards({ site }) {
   const siteUrl = new URL(site);
   /** @param {MdNode} tree @param {MdFile} file */
   return (tree, file) => {
-    /** @type {Map<string, MdNode>} */
-    const definitions = new Map();
-    /** @param {MdNode} node */
-    function collect(node) {
-      if (node.type === 'definition') definitions.set(node.identifier?.toUpperCase() ?? '', node);
-      for (const child of node.children ?? []) collect(child);
-    }
-    collect(tree);
+    const definitions = collectDefinitions(tree);
     /** @param {MdNode} node */
     function visit(node) {
       if (node.type === 'containerDirective' && node.name === 'cards') {

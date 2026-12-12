@@ -1,16 +1,17 @@
 ---
+import { shouldShowToc } from '../lib/content/toc';
 import { Icon } from 'astro-icon/components';
 import type { MarkdownHeading } from 'astro';
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.jpg';
 import { SITE } from '../consts';
-import { getPosts } from '../lib/posts';
+import { getPosts } from '../lib/content/posts';
 import Toc from './Toc.astro';
 
 interface Props { tocHeadings?: MarkdownHeading[] }
 const { tocHeadings = [] } = Astro.props;
 // 目录是辅助导航：复用 44px 图标控件、现有间距与主题色，正文保持视觉主层级。
-const hasToc = tocHeadings.filter(({ depth }) => depth === 2 || depth === 3).length >= 3;
+const hasToc = shouldShowToc(tocHeadings);
 
 const latestYear = (await getPosts())[0]?.data.pubDate.getUTCFullYear();
 const nav = [
@@ -84,5 +85,5 @@ const isActive = (item: (typeof nav)[number]) =>
 </header>
 
 <script>
-  import '../lib/header';
+  import '../lib/browser/header';
 </script>

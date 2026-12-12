@@ -3,9 +3,9 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
-import { getPosts, postOgPath, formatDate, readingTime } from '../../lib/posts';
+import { getPosts, postOgPath, formatDate, readingTime } from '../../lib/content/posts';
 import { SITE } from '../../consts';
-import { THEMES } from '../../lib/theme';
+import { THEMES } from '../../lib/browser/theme';
 
 // 字体为 GB2312 全集子集（scripts/subset-font.mjs 预生成并入库），构建期零网络依赖。
 // 预渲染在项目根目录下执行，用 cwd 定位源文件（import.meta.url 会被打包重定向到 dist）。
@@ -52,17 +52,15 @@ export async function getStaticPaths() {
         meta: [`${posts.length} 篇文章`, `${Math.min(...years)} — ${Math.max(...years)}`],
       },
     },
-    ...(await Promise.all(
-      posts.map(async (post) => ({
-        params: { slug: postOgPath(post) },
-        props: {
-          title: post.data.title,
-          kicker: post.data.categories.join('、'),
-          lede: '',
-          meta: [formatDate(post.data.pubDate), `${await readingTime(post)} 分钟`],
-        },
-      })),
-    )),
+    ...posts.map((post) => ({
+      params: { slug: postOgPath(post) },
+      props: {
+        title: post.data.title,
+        kicker: post.data.categories.join('、'),
+        lede: '',
+        meta: [formatDate(post.data.pubDate), `${readingTime(post)} 分钟`],
+      },
+    })),
   ];
 }
 

@@ -12,8 +12,11 @@
     "build": "astro build && node scripts/pagefind-index.mjs",
     "preview": "astro preview",
     "preview:worker": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy",
-    "predeploy": "npm run check && npm test && npm run check-urls",
+    "predeploy": "npm run verify",
+    "deploy": "wrangler deploy",
+    "verify": "npm run check && npm test && npm run build && npm run check:output",
+    "verify:all": "npm run verify && playwright test",
+    "check:output": "npm run check-urls && node --test tests/output.mjs",
     "check": "astro check",
     "test": "node --test",
     "check-urls": "node scripts/check-urls.mjs",
@@ -42,6 +45,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.64.1",
+    "entities": "^4.5.0",
     "iconv-lite": "^0.7.3",
     "wrangler": "^4.153.0"
   }

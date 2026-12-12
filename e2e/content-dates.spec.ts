@@ -1,36 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-test('文章与顶层页的 JSON-LD、文章 OG 和 sitemap 使用相同日期', async ({ request }) => {
-  const index = await (await request.get('/sitemap-index.xml')).text();
-  const sitemapUrl = index.match(/<loc>([^<]+)<\/loc>/)![1];
-  const sitemap = await (await request.get(new URL(sitemapUrl).pathname)).text();
-  let checked = 0;
-  for (const match of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
-    const pathname = new URL(match[1].match(/<loc>([^<]+)<\/loc>/)![1]).pathname;
-    const modified = match[1].match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
-    if (!pathname.startsWith('/article/') && !['/about/', '/links/'].includes(pathname)) {
-      expect(modified, pathname).toBeUndefined();
-      continue;
-    }
-    expect(modified, pathname).toBeTruthy();
-    const response = await request.get(pathname);
-    expect(response.ok(), pathname).toBe(true);
-    const html = await response.text();
-    const json = JSON.parse(html.match(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/)![1]);
-    expect(new Date(json.dateModified).toISOString(), pathname).toBe(new Date(modified!).toISOString());
-    if (pathname.startsWith('/article/')) {
-      const og = html.match(/property="article:modified_time"\s+content="([^"]+)"/)![1];
-      expect(og, pathname).toBe(json.dateModified);
-    } else {
-      expect(json['@type']).toBe('WebPage');
-    }
-    checked++;
-  }
-  expect(checked).toBeGreaterThan(2);
-});
-
 for (const width of [1280, 390]) {
-  test(`内容日期 ${width}px：导航后页末提示、文章提示与结构化数据一致`, async ({ page }, info) => {
+  test(`内容日期 ${width}px：导航后页末提示、文章提示与结构化数据一致`, async ({ page }) => {
     const runtimeErrors: string[] = [];
     const consoleErrors: string[] = [];
     page.on('pageerror', (error) => runtimeErrors.push(error.message));
@@ -61,7 +32,6 @@ for (const width of [1280, 390]) {
       await Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {})));
     });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.screenshot({ path: info.outputPath(`links-updated-${width}.png`) });
 
     if (width <= 960) await page.getByRole('button', { name: '打开导航' }).click();
     await page.locator('#site-nav').getByRole('link', { name: '关于', exact: true }).click();

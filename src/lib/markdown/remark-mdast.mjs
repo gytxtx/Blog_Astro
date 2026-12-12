@@ -22,4 +22,15 @@
  * @property {{ astro?: { frontmatter?: Record<string, unknown> } }} data
  * @property {(message: string, origin?: MdNode | MdPosition) => never} fail 总是抛出，因此调用后无需再 return
  */
-export {};
+/** @param {MdNode} tree */
+export function collectDefinitions(tree) {
+  /** @type {Map<string, MdNode>} */
+  const definitions = new Map();
+  /** @param {MdNode} node */
+  function collect(node) {
+    if (node.type === 'definition') definitions.set(node.identifier?.toUpperCase() ?? '', node);
+    for (const child of node.children ?? []) collect(child);
+  }
+  collect(tree);
+  return definitions;
+}

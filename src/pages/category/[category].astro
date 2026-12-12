@@ -1,8 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PostList from '../../components/PostList.astro';
-import { getPosts } from '../../lib/posts';
-import { groupPostsByCategory, groupPostsByYear } from '../../lib/post-groups';
+import { getPosts } from '../../lib/content/posts';
+import { groupPostsByCategory, groupPostsByYear } from '../../lib/content/post-groups';
 import { SITE } from '../../consts';
 
 export async function getStaticPaths() {

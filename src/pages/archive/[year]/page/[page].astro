@@ -1,8 +1,8 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import Archive from '../../../../layouts/Archive.astro';
-import { getPosts, PAGE_SIZE } from '../../../../lib/posts';
-import { groupPostsByYear } from '../../../../lib/post-groups';
+import { getPosts, PAGE_SIZE } from '../../../../lib/content/posts';
+import { groupPostsByYear } from '../../../../lib/content/post-groups';
 
 export const getStaticPaths = (async ({ paginate }) => {
   const posts = await getPosts();

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { prepareTitleTransition, dropOffscreenTitles } from '../src/lib/transitions.ts';
+import { prepareTitleTransition, dropOffscreenTitles } from '../src/lib/browser/transitions.ts';
 
 function page(kind) {
   const titles = kind === 'list' ? [title(), title()] : kind === 'post' ? [title()] : [];

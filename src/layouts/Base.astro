@@ -2,8 +2,8 @@
 import { ClientRouter } from 'astro:transitions';
 import type { MarkdownHeading } from 'astro';
 import { SITE } from '../consts';
-import { THEMES, themeCss } from '../lib/theme';
-import { themeBootstrapScript } from '../lib/theme-bootstrap';
+import { THEMES, themeCss } from '../lib/browser/theme';
+import { themeBootstrapScript } from '../lib/browser/theme-bootstrap';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import BackToTop from '../components/BackToTop.astro';
@@ -115,7 +115,7 @@ const ogImageAbs = new URL(ogImage, import.meta.env.DEV ? Astro.url.origin : Ast
     <Footer />
     <BackToTop />
     <script>
-      import '../lib/navigation';
+      import '../lib/browser/navigation';
     </script>
   </body>
 </html>

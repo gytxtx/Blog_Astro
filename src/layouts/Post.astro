@@ -9,10 +9,10 @@ import { authors } from '../data/authors';
 import { Image } from 'astro:assets';
 import FormattedDate from '../components/FormattedDate.astro';
 import PostViews from '../components/PostViews.astro';
-import { getPageDates } from '../lib/content-dates.mjs';
-import { shouldShowUpdated } from '../lib/content-date-display.mjs';
-import { titleMorph, titleTransitionName } from '../lib/transitions';
-import { postUrl, legacyPostUrl, postOgPath, categorySlug, excerpt, wordCount, formatWords, type Post } from '../lib/posts';
+import { getPageDates } from '../lib/content/content-dates.mjs';
+import { shouldShowUpdated } from '../lib/content/content-date-display.mjs';
+import { titleMorph, titleTransitionName } from '../lib/browser/transitions';
+import { postUrl, postOgPath, categorySlug, excerpt, wordCount, formatWords, type Post } from '../lib/content/posts';
 
 interface Props {
   post: Post;
@@ -30,7 +30,7 @@ const modifiedDate = dates.modified ?? post.data.pubDate;
 const updatedDate = dates.updated;
 const showUpdated = shouldShowUpdated(post.data.pubDate, updatedDate);
 const description = excerpt(post, 160);
-const words = await wordCount(post);
+const words = wordCount(post);
 const ogImage = `/og/${postOgPath(post)}.png`;
 // 结构化数据：搜索引擎识别为博客文章（schema.org BlogPosting）
 const jsonLd = {
@@ -136,11 +136,11 @@ const jsonLd = {
         }
       </nav>
 
-      {post.data.comments && <Giscus term={legacyPostUrl(post).slice(1)} />}
+      {post.data.comments && <Giscus term={'blog/' + postOgPath(post) + '/'} />}
     </div>
   </div>
 </Base>
 
 <script>
-  import '../lib/article-behaviors';
+  import '../lib/browser/lightbox';
 </script>

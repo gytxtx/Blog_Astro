@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRenderer } from 'rehype-expressive-code';
 import { toHtml } from '@expressive-code/core/hast';
-import ecReadingModePlugin from '../src/lib/ec-reading-mode.mjs';
+import ecReadingModePlugin from '../src/lib/markdown/ec-reading-mode.mjs';
 
 const { ec: engine } = await createRenderer({
   themes: ['github-light'],

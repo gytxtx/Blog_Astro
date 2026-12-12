@@ -1,4 +1,4 @@
-/* 全站字体、字号、尺寸、间距与动效令牌；明暗配色见 src/lib/theme.ts。 */
+/* 全站字体、字号、尺寸、间距与动效令牌；明暗配色见 src/lib/browser/theme.ts。 */
 :root {
   --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', serif;
   --sans: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
@@ -17,7 +17,7 @@
   --measure: 40rem;
   --wrap: 68rem;
   /* 断点名册：媒体查询不能消费 var()，这组令牌只负责把断点命名集中在一处。
-     改一个断点要同步三处：本文件下方各 @media 的字面值、src/lib/breakpoints.ts（脚本侧）、
+     改一个断点要同步三处：本文件下方各 @media 的字面值、src/lib/browser/breakpoints.ts（脚本侧）、
      e2e/responsive.spec.ts 的视口清单。前两者的对应关系由 tests/breakpoints.test.mjs 核对。 */
   --bp-mini: 480px;    /* 窄手机：标题与列表再收一档 */
   --bp-compact: 640px; /* 手机：留白、字号与卡片改纵向 */

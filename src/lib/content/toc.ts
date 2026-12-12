@@ -1,5 +1,9 @@
 import type { MarkdownHeading } from 'astro';
 
+export function shouldShowToc(headings: MarkdownHeading[]) {
+  return headings.filter(({ depth }) => depth === 2 || depth === 3).length >= 3;
+}
+
 export interface TocItem {
   heading: MarkdownHeading;
   children: MarkdownHeading[];

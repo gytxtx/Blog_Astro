@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { SITE } from '../consts';
-import { THEMES } from '../lib/theme';
+import { THEMES } from '../lib/browser/theme';
 
 export const GET: APIRoute = () => new Response(JSON.stringify({
   name: SITE.title,

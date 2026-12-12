@@ -1,10 +1,11 @@
 ---
+import { shouldShowToc } from '../lib/content/toc';
 import Base from './Base.astro';
 import type { MarkdownHeading } from 'astro';
 import Toc from '../components/Toc.astro';
 import { SITE } from '../consts';
 import FormattedDate from '../components/FormattedDate.astro';
-import { getPageDates } from '../lib/content-dates.mjs';
+import { getPageDates } from '../lib/content/content-dates.mjs';
 
 interface Props {
   frontmatter: { title: string };
@@ -12,7 +13,7 @@ interface Props {
 }
 
 const { frontmatter, headings = [] } = Astro.props;
-const hasToc = headings.filter(({ depth }) => depth === 2 || depth === 3).length >= 3;
+const hasToc = shouldShowToc(headings);
 const { created, modified, updated } = getPageDates(Astro.url.pathname);
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -45,7 +46,7 @@ const jsonLd = {
 </Base>
 
 <script>
-  import '../lib/lightbox';
+  import '../lib/browser/lightbox';
 </script>
 
 <style>

@@ -10,7 +10,7 @@ const { path, increment = false } = Astro.props;
 <span data-post-views={path} data-increment={increment || undefined} data-pagefind-ignore hidden></span>
 
 <script>
-  import { onPageLoad } from '../lib/page-lifecycle';
+  import { onPageLoad } from '../lib/browser/page-lifecycle';
 
   onPageLoad((root) => {
     if (import.meta.env.DEV) return;

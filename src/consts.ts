@@ -5,3 +5,5 @@ export const SITE = {
   author: 'gytxtx',
   url: 'https://blog.gytxtx.top',
 };
+
+export const PAGE_SIZE = 10;

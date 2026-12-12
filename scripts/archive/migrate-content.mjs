@@ -3,7 +3,7 @@
  *
  * 已停用：迁移于 2026-10-26 完成（见 THEME-GUIDE.md 的结构决策记录），仓库里没有调用方。
  * 留档是为了复现旧站 front matter 的映射规则；不要再接回构建链路，
- * 文章地址规则也只认 src/lib/post-url.mjs 这一份。
+ * 文章地址规则也只认 src/lib/content/post-url.mjs 这一份。
  *
  * 用法：node scripts/archive/migrate-content.mjs <src-posts-dir> <dest-dir>
  *

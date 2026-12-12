@@ -1,20 +1,13 @@
-import { test, expect, type Page, type TestInfo } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+import { findEntry } from './post-list';
 
 const runtimeErrors = new WeakMap<Page, string[]>();
-async function capture(page: Page, info: TestInfo, name: string) {
-  await page.waitForFunction(() => !document.documentElement.hasAttribute('data-theme-switching') && !document.documentElement.hasAttribute('data-astro-transition'));
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    await Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => {})));
-  });
-  await page.screenshot({ path: info.outputPath(name) });
-}
 
 const FIRST = '/article/2025/03/first-article/';
 const LONG = '/article/2026/08/pixel-5-volte-troubleshooting/';
 const IMAGES = '/article/2026/05/monthly-summary/';
 
-test('返回顶部在桌面和手机滚动后显示，适配明暗主题并支持键盘', async ({ page }, info) => {
+test('返回顶部在桌面和手机滚动后显示，适配明暗主题并支持键盘', async ({ page }) => {
   for (const width of [1280, 375]) {
     await page.setViewportSize({ width, height: 812 });
     await page.goto(LONG);
@@ -22,7 +15,8 @@ test('返回顶部在桌面和手机滚动后显示，适配明暗主题并支�
     await expect(button).toBeHidden();
     await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }));
     await expect(button).toBeVisible();
-    await capture(page, info, `back-to-top-${width}.png`);
+    // 入场缩放结束后才是实际的触控尺寸。
+    await expect(button).toHaveCSS('transform', 'none');
     const box = await button.boundingBox();
     expect(box!.width).toBe(44);
     expect(box!.height).toBe(44);
@@ -31,7 +25,6 @@ test('返回顶部在桌面和手机滚动后显示，适配明暗主题并支�
     await page.evaluate(() => window.__setTheme!('dark'));
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'github-dark');
     await expect.poll(() => button.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe('rgb(18, 20, 18)');
-    await capture(page, info, `back-to-top-dark-${width}.png`);
     await button.focus();
     await page.keyboard.press('Enter');
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
@@ -81,7 +74,8 @@ test('返回顶部在站内跳转和后退后仍可用，减少动效时立即�
   await expect(page.getByRole('button', { name: '返回顶部' })).toBeHidden();
   await page.locator('.brand').click();
   await expect(page.locator('.intro h1')).toBeVisible();
-  await page.locator(`.entry h2 a[href="${IMAGES}"]`).click();
+  const entry = await findEntry(page, IMAGES);
+  await entry.click();
   await expect(page).toHaveURL(IMAGES);
   const button = page.getByRole('button', { name: '返回顶部' });
   await page.evaluate(() => window.scrollTo({ top: 900, behavior: 'instant' }));
@@ -102,7 +96,7 @@ test('返回顶部在站内跳转和后退后仍可用，减少动效时立即�
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 
-test('桌面和手机滚动后顶栏持续可用，目录锚点不会被遮挡', async ({ page }, info) => {
+test('桌面和手机滚动后顶栏持续可用，目录锚点不会被遮挡', async ({ page }) => {
   for (const width of [1280, 375]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(LONG);
@@ -132,12 +126,10 @@ test('桌面和手机滚动后顶栏持续可用，目录锚点不会被遮挡',
     await expect(page.getByRole('dialog', { name: '搜索本站' })).toBeVisible();
     await expect(page.getByPlaceholder('搜索文章')).toBeFocused();
     await page.getByRole('button', { name: '关闭搜索' }).click();
-    await capture(page, info, `sticky-header-${width}.png`);
     if (width === 1280) {
       await page.locator('#theme-btn').click();
       await page.locator('#theme-btn').click();
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'github-dark');
-      await capture(page, info, 'sticky-header-dark-1280.png');
     }
   }
 });
@@ -173,7 +165,7 @@ test('生产搜索按需加载，关闭返回焦点，结果可进入文章并�
   const dialog = page.getByRole('dialog', { name: '搜索本站' });
   await expect(dialog.getByPlaceholder('搜索文章')).toBeFocused();
   await dialog.getByPlaceholder('搜索文章').fill('Pixel');
-  await expect(dialog.getByRole('link', { name: /VoLTE/ })).toHaveCount(2);
+  await expect(dialog.locator('a[href$="' + LONG + '"]').first()).toBeVisible();
   await dialog.getByRole('button', { name: '关闭搜索' }).click();
   await expect(page.locator('#search-btn')).toBeFocused();
   await page.keyboard.press('Control+k');
@@ -204,7 +196,7 @@ test('搜索脚本失败显示重试，恢复后可搜索', async ({ page }) => 
   expect(requests).toBe(2);
 });
 
-test('手机目录保留层级、旧锚点及明确的展开入口', async ({ page }, info) => {
+test('手机目录保留层级、旧锚点及明确的展开入口', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(FIRST);
   await page.locator('#toc-btn').click();
@@ -215,14 +207,13 @@ test('手机目录保留层级、旧锚点及明确的展开入口', async ({ pa
   await expect(page.locator('main')).not.toContainText(':material-');
   await expect(page.locator('[id="感谢-simple-materialformkdocs-material-for-mkdocs"]')).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await capture(page, info, 'mobile-toc.png');
   await page.locator('.toc-panel a').filter({ hasText: '2. 低代码高定制' }).click();
   await expect(page).toHaveURL(/#2-/);
   await expect(page.locator('.toc-panel')).toBeHidden();
   await expect(page.locator('.toc-panel a[aria-current="location"]')).toContainText('低代码');
 });
 
-test('顶栏目录支持键盘、外部关闭，并与导航和搜索互斥', async ({ page }, info) => {
+test('顶栏目录支持键盘、外部关闭，并与导航和搜索互斥', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(LONG);
@@ -236,7 +227,6 @@ test('顶栏目录支持键盘、外部关闭，并与导航和搜索互斥', as
   await expect(page.locator('#site-nav')).toBeHidden();
   await expect(button).toHaveAttribute('aria-expanded', 'true');
   await expect(panel.locator('a').first()).toBeFocused();
-  await capture(page, info, 'header-toc-mobile.png');
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(button).toBeFocused();
@@ -259,7 +249,6 @@ test('顶栏目录支持键盘、外部关闭，并与导航和搜索互斥', as
   await button.click();
   await page.evaluate(() => window.__setTheme!('dark'));
   await expect.poll(() => panel.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe('rgb(18, 20, 18)');
-  await capture(page, info, 'header-toc-mobile-dark.png');
   expect(await panel.evaluate((element) => getComputedStyle(element).animationName)).toBe('none');
   await button.click();
   await expect(panel).toBeHidden();
@@ -294,7 +283,7 @@ test('目录跨断点、站内导航和后退后重置，短文章不显示入�
   await expect(panel).toHaveCount(0);
 });
 
-test('关于页在桌面和手机显示目录，站内进入后仍可跳转并跟踪章节', async ({ page }, info) => {
+test('关于页在桌面和手机显示目录，站内进入后仍可跳转并跟踪章节', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [1280, 375]) {
     await page.setViewportSize({ width, height: 900 });
@@ -310,7 +299,6 @@ test('关于页在桌面和手机显示目录，站内进入后仍可跳转并�
     await expect(panel).toBeVisible();
     await expect(panel.locator(':scope > ol > li')).toHaveCount(6);
     await expect(panel.locator('ol ol > li')).toHaveCount(3);
-    await capture(page, info, `about-toc-${width}.png`);
     const link = panel.getByRole('link', { name: '技术栈', exact: true });
     await link.click();
     await expect(page).toHaveURL(/#技术栈$|#%E6%8A%80%E6%9C%AF%E6%A0%88$/);
@@ -328,7 +316,7 @@ test('关于页在桌面和手机显示目录，站内进入后仍可跳转并�
   }
 });
 
-test('桌面目录宽度足够，主题跨文章跳转保持正确', async ({ page }, info) => {
+test('桌面目录宽度足够，主题跨文章跳转保持正确', async ({ page }) => {
   await page.goto(LONG);
   const width = await page.locator('.toc').evaluate((element) => element.getBoundingClientRect().width);
   expect(width).toBeGreaterThanOrEqual(200);
@@ -336,7 +324,6 @@ test('桌面目录宽度足够，主题跨文章跳转保持正确', async ({ pa
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'light');
   await page.locator('#theme-btn').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'github-dark');
-  await capture(page, info, 'desktop-article-dark.png');
   await page.locator('.post-pn a').first().click();
   await expect(page).toHaveURL(/android-root/);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'github-dark');
@@ -344,7 +331,7 @@ test('桌面目录宽度足够，主题跨文章跳转保持正确', async ({ pa
   await expect(page.locator('h1')).toContainText('IMS 故障排查记录');
 });
 
-test('卡片共享表面、字级与手机单列规则，切换页面后仍一致', async ({ page }, info) => {
+test('卡片共享表面、字级与手机单列规则，切换页面后仍一致', async ({ page }) => {
   await page.goto('/about/');
   const metrics = (selector: string) => page.locator(selector).first().evaluate((element) => {
     const style = getComputedStyle(element);
@@ -354,24 +341,22 @@ test('卡片共享表面、字级与手机单列规则，切换页面后仍一�
   expect(await metrics('.github-repo-card__link')).toEqual(content);
   await page.locator('.github-repo-cards').first().scrollIntoViewIfNeeded();
   await expect(page.locator('[data-metric="star"]').first()).toContainText('12');
-  await capture(page, info, 'desktop-repo-cards.png');
   await page.locator('#theme-btn').click();
   await page.locator('#theme-btn').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'github-dark');
   await page.locator('.github-repo-cards').first().scrollIntoViewIfNeeded();
-  await capture(page, info, 'desktop-repo-cards-dark.png');
   await page.setViewportSize({ width: 375, height: 812 });
   for (const selector of ['.content-cards', '.github-repo-cards']) {
     expect(await page.locator(selector).first().evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(1);
   }
   await page.locator('.content-cards').first().scrollIntoViewIfNeeded();
-  await capture(page, info, 'mobile-content-cards-dark.png');
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '友链' }).click();
   expect(await metrics('.friend-card')).toEqual(content);
+  await expect(page.locator('.friend-grid')).toHaveCSS('grid-template-columns', /^\S+ \S+$/);
   await page.setViewportSize({ width: 375, height: 812 });
   expect(await page.locator('.friend-grid').evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(1);
-  await capture(page, info, 'mobile-friends.png');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test('评论进入视口才请求，失败后保留备用入口和重试', async ({ page }) => {
@@ -388,21 +373,12 @@ test('评论进入视口才请求，失败后保留备用入口和重试', async
   await expect(comments).toHaveAttribute('data-state', 'error');
 });
 
-test('减少动效下箭头不位移，图片灯箱开关和离开文章均正常', async ({ page }) => {
+test('减少动效下箭头不位移', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const link = page.locator('.entry .go').first();
   await link.hover();
   expect(await link.locator('.arr').evaluate((element) => getComputedStyle(element).transform)).toBe('none');
-  await page.goto(IMAGES);
-  const image = page.locator('.glightbox').first();
-  await image.click();
-  await expect(page.locator('.glightbox-container')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.glightbox-container')).toHaveCount(0);
-  await page.locator('.brand').click();
-  await expect(page.locator('.intro h1')).toBeVisible();
-  await expect(page.locator('.glightbox-container')).toHaveCount(0);
 });
 
 for (const reducedMotion of ['reduce', 'no-preference'] as const) {
@@ -497,7 +473,8 @@ test('评论加载成功和主题同步只接受当前 iframe 的消息', async 
 
 test('灯箱打开时后退会清理遮罩和键盘监听，正文导航继续可用', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.entry h2 a[href="' + IMAGES + '"]').click();
+  const entry = await findEntry(page, IMAGES);
+  await entry.click();
   await page.locator('.glightbox').first().click();
   await expect(page.locator('.glightbox-container')).toBeVisible();
   await page.goBack();
@@ -507,7 +484,7 @@ test('灯箱打开时后退会清理遮罩和键盘监听，正文导航继续�
   await expect(page.getByPlaceholder('搜索文章')).toBeFocused();
 });
 
-test('单图图框与前后对比适配响应式和明暗主题，图注同步进灯箱', async ({ page }, info) => {
+test('单图图框与前后对比适配响应式和明暗主题，图注同步进灯箱', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(IMAGES);
   const compare = page.locator('.image-compare');
@@ -516,7 +493,6 @@ test('单图图框与前后对比适配响应式和明暗主题，图注同步�
   await expect(compare.locator('.image-caption')).toHaveText(['优化前', '优化后']);
   expect(await compare.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(2);
   await compare.scrollIntoViewIfNeeded();
-  await capture(page, info, 'image-compare-desktop.png');
   await compare.locator('.glightbox').first().click();
   const dialog = page.getByRole('dialog', { name: '图片预览', exact: true });
   await expect(dialog).toBeVisible();
@@ -532,7 +508,6 @@ test('单图图框与前后对比适配响应式和明暗主题，图注同步�
   await page.evaluate(() => window.__setTheme!('dark'));
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'github-dark');
   await compare.scrollIntoViewIfNeeded();
-  await capture(page, info, 'image-compare-mobile-dark.png');
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.evaluate(() => window.__setTheme!('light'));

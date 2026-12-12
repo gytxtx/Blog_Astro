@@ -1,4 +1,5 @@
 // @ts-check
+import { collectDefinitions } from './remark-mdast.mjs';
 import {
   resolveCompareLabels,
   resolveGalleryColumns,
@@ -205,7 +206,7 @@ function splitParagraphFigures(paragraph, definitions, file) {
     pendingText = [];
   };
 
-  for (const line of lines) {
+  for (const [index, line] of lines.entries()) {
     if (line.image) {
       flushText();
       blocks.push(createFigureNode(line.image, 'image-figure'));
@@ -213,7 +214,7 @@ function splitParagraphFigures(paragraph, definitions, file) {
     }
     if (pendingText.length && line.nodes.length) {
       // 保留相邻文字行之间原本的软换行。
-      const prevBreak = lines[lines.indexOf(line) - 1]?.breakAfter;
+      const prevBreak = lines[index - 1]?.breakAfter;
       if (prevBreak) pendingText.push(prevBreak);
     }
     pendingText.push(...line.nodes);
@@ -231,14 +232,7 @@ function splitParagraphFigures(paragraph, definitions, file) {
 export default function remarkImageComponents() {
   /** @param {MdNode} tree @param {MdFile} file */
   return (tree, file) => {
-    /** @type {Map<string, MdNode>} */
-    const definitions = new Map();
-    /** @param {MdNode} node */
-    function collect(node) {
-      if (node.type === 'definition') definitions.set(node.identifier?.toUpperCase() ?? '', node);
-      for (const child of node.children ?? []) collect(child);
-    }
-    collect(tree);
+    const definitions = collectDefinitions(tree);
 
     /** @param {MdNode} node */
     function visit(node) {

@@ -5,8 +5,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, renameSync, rmSync, readFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { createContentDates } from '../src/lib/content-dates.mjs';
-import { formatContentDate, shouldShowUpdated } from '../src/lib/content-date-display.mjs';
+import { createContentDates } from '../src/lib/content/content-dates.mjs';
+import { formatContentDate, shouldShowUpdated } from '../src/lib/content/content-date-display.mjs';
 
 const POST = 'src/content/blog/post.md';
 const URL = '/article/2025/03/example/';
@@ -249,6 +249,15 @@ test('合并提交按第一父链比较，以内容合入时间作为更新日�
     cwd: f.root, env: { ...process.env, GIT_AUTHOR_DATE: LATER, GIT_COMMITTER_DATE: LATER }, stdio: ['pipe', 'pipe', 'pipe'],
   });
   assert.equal(f.get().modified.toISOString(), iso(LATER));
+});
+
+test('空提交不改变内容日期，也不会吞掉下一条正文变更', (t) => {
+  const { git, write, commit, get } = fixture(t);
+  git('-c', 'commit.gpgsign=false', 'commit', '--allow-empty', '-m', 'empty');
+  assert.equal(get().modified.toISOString(), iso(BASELINE));
+  write(POST, post('更新正文'));
+  commit(CHANGE);
+  assert.equal(get().modified.toISOString(), iso(CHANGE));
 });
 
 test('显示按 UTC+8 跨日，文章同日修改隐藏提示，SEO 日期仍可保留完整时间', () => {

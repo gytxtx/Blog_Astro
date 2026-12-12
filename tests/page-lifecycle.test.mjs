@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { onPageLoad } from '../src/lib/page-lifecycle.ts';
+import { onPageLoad } from '../src/lib/browser/page-lifecycle.ts';
 
 test('首次挂载、重复加载和换页只清理当前实例一次，并挂载当前文档', (t) => {
   const previous = globalThis.document;

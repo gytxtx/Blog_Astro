@@ -3,7 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
 import PostCard from '../../components/PostCard.astro';
 import Pager from '../../components/Pager.astro';
-import { getPostsForIndex, PAGE_SIZE } from '../../lib/posts';
+import { getPostsForIndex, PAGE_SIZE } from '../../lib/content/posts';
 import { SITE } from '../../consts';
 
 export const getStaticPaths = (async ({ paginate }) => {

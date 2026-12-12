@@ -19,23 +19,25 @@ npm test              # 内容转换、目录、请求恢复等单元回归
 npm run test:browser  # 构建后运行 Chromium 浏览器回归
 npm run preview       # 预览构建产物
 npm run preview:worker # 构建后在本地 Workers 运行时预览
-npm run deploy        # 先过发布门（check + 单测 + URL 门），再构建并部署到 Cloudflare Workers
-npm run check-urls    # URL 验收门：构建产物 vs 线上基线 diff
+npm run check-urls    # 检查当前 dist 的正式页、浏览量白名单和历史跳转
+npm run check:output  # 检查当前 dist 的 URL、站点地图、SEO、RSS、分享图与字体
+npm run verify        # 类型检查 → 单元测试 → 构建一次 → 验收产物
+npm run verify:all    # 继续用同一份产物运行 Chromium 和本地 Worker 回归
+npm run deploy        # 执行 verify 后将验收过的产物上传到 Cloudflare Workers
 ```
 
 首次运行浏览器回归前执行 `npx playwright install chromium`。测试会启动并关闭
-`127.0.0.1:4322` 的生产预览，截图和失败轨迹保存在系统临时目录
+`127.0.0.1:4322` 的生产预览，仅在失败时将截图和追踪文件保存在系统临时目录
 `blog-astro-playwright`，不会写入站点源码。第三方服务使用确定性模拟；真实搜索使用本次构建的索引。
 
 样式入口为 `src/styles/global.css`，按功能导入 CSS；全站尺寸与字体变量在 `tokens.css`，
-明暗配色在 `src/lib/theme.ts`。文章卡片、分页和页脚使用组件局部样式。
+明暗配色在 `src/lib/browser/theme.ts`。文章卡片、分页和页脚使用组件局部样式。
 正文、友链、GitHub 卡片的公共外观统一在 `src/styles/cards.css`，尺寸变量仍集中在 `tokens.css`。
 各类卡片仅保留自己的内容布局。归档首页与分页共用 `src/layouts/Archive.astro`，
-年份、分类和标签分组统一由 `src/lib/post-groups.ts` 提供。
-导航、搜索、主题和文章交互分别维护在 `src/lib/header.ts`、`search-control.ts`、
-`theme-control.ts`、`navigation.ts`、`article-behaviors.ts`；目录和灯箱分别在 `toc-tracking.ts`、
-`lightbox.ts`。普通页面功能通过 `page-lifecycle.ts` 注册挂载与清理；首帧主题引导由
-`theme-bootstrap.ts` 生成，仍在 Base 内联执行。
+年份、分类和标签分组统一由 `src/lib/content/post-groups.ts` 提供。
+浏览器交互位于 `src/lib/browser/`。普通页面功能由 `page-lifecycle.ts` 管理挂载和清理，
+主题引导脚本由 `theme-bootstrap.ts` 生成并在 Base 内联执行。
+文章写作统一使用 Markdown，`src/lib/markdown/plugins.mjs` 定义生产和测试共用的插件顺序。
 
 响应式规则：960px 及以下使用折叠导航，跨断点切换后重置菜单状态；640px 及以下卡片单列，
 480px 及以下完整日期独占一行并缩小卡片留白。导航、标签和阅读全文等触屏入口至少高 44px。
@@ -45,11 +47,11 @@ npm run check-urls    # URL 验收门：构建产物 vs 线上基线 diff
 ## 部署（Cloudflare Workers）
 
 站点以 Workers 静态资源方式托管：`wrangler.toml` 的 `assets.directory` 指向 `dist`，
-`npm run deploy` 会先跑 `predeploy`（`check` + `npm test` + `check-urls`）再构建上传
+执行 `npm run deploy` 时，`predeploy` 会先调用 `npm run verify`，通过后 Wrangler 直接上传同一份 `dist`
 （首次使用先执行 `npx wrangler login`）。浏览器回归 `npm run test:browser` 不挂在发布门上，
 改动动效或交互后单独跑。仓库暂不配置 CI 工作流：本站单人本地部署，重复一遍门禁只增加维护面。
 
-Cloudflare 自动拉取仓库构建时，构建命令使用 `npm run build`，部署命令使用
+Cloudflare 自动拉取仓库构建时，构建命令使用 `npm run verify`，部署命令使用
 `npx wrangler deploy`。`prebuild` 会检查 Git 历史：浅克隆自动执行
 `git fetch --unshallow --no-tags origin`，完整仓库不发起网络请求；获取失败或历史仍不完整时
 停止构建，避免关于/友链的更新日期缺失。该步骤只补全历史，不切换构建提交。
@@ -59,7 +61,7 @@ Cloudflare 自动拉取仓库构建时，构建命令使用 `npm run build`，�
   让访客使用优选域名的解析结果；该 DNS 记录不由 Wrangler 管理。
   不要再添加同名 Custom Domain，以免与优选 CNAME 冲突；HTTPS 证书在区域的 SSL/TLS 中管理。
 - 默认的 `https://blog.<账户子域>.workers.dev` 可用于部署后验证与回退。
-- `public/_redirects` 与 `public/_headers` 在 Workers 静态资源下同样生效；
+- `dist/_redirects` 与 `public/_headers` 在 Workers 静态资源下同样生效；
   `public/CNAME` 仅为历史遗留，Workers 不读取。
 
 ## 文章浏览量
@@ -137,28 +139,12 @@ Cloudflare 自动拉取仓库构建时，构建命令使用 `npm run build`，�
 也可以把原有带 `"github-card"` 的独立段落链接直接放进容器，链接之间留空行。
 列数或链接格式有误时会报告源文件位置。原有单张卡片的写法和宽度保持不变。
 
-容器外的普通链接、行内链接和代码块不转换。Astro 页面可直接使用同一组件：
-
-```astro
----
-import GitHubRepoCard from '../components/GitHubRepoCard.astro';
----
-
-<GitHubRepoCard repo="gytxtx/OpenJBD" />
-<GitHubRepoCard
-  repo="gytxtx/OpenJBD"
-  description="通过蓝牙连接 JBD 智能 BMS 的 Android 应用"
-  language="Kotlin"
-  stars={0}
-  forks={0}
-  fetchMetadata={false}
-/>
-```
+容器外的普通链接、行内链接和代码块不转换。
 
 卡片的仓库名和链接在 HTML 中直接输出，无 JavaScript 时仍可访问。进入视口后获取公开 GitHub
 信息，补全简介、语言、Stars 和 Forks；同一仓库请求去重，成功结果在会话内缓存 30 分钟。
 请求失败、仓库不存在或触发限流时保留原卡片，不显示虚假的零统计，也不影响构建。
-`fetchMetadata={false}` 可关闭自动获取，完全使用手动填写的数据。构建不请求 GitHub API，无需 Token。
+构建不请求 GitHub API，无需 Token。
 
 ## 图片展示组件
 
@@ -202,22 +188,6 @@ import GitHubRepoCard from '../components/GitHubRepoCard.astro';
 - 容器内固定放 2 张图片，桌面端左右并排，≤640px 自动上下堆叠，完整保留画面不裁切。
 - 对比标签优先取每张图片的 `title`，省略时默认回退为「对比前」与「对比后」。
 
-### Astro 组件复用
-
-独立 `.astro` 页面可直接复用对应的三个组件（`src` 支持本地 `ImageMetadata` 或字符串 URL）：
-
-```astro
----
-import ImageFigure from '../components/ImageFigure.astro';
-import ImageGallery from '../components/ImageGallery.astro';
-import ImageCompare from '../components/ImageCompare.astro';
----
-
-<ImageFigure src={photo} alt="示意" caption="下方图注" />
-<ImageGallery items={[{ src: a, alt: '图一', caption: '说明' }, { src: b, alt: '图二' }]} ratio="4/3" />
-<ImageCompare before={{ src: oldImg, alt: '旧图', label: '优化前' }} after={{ src: newImg, alt: '新图', label: '优化后' }} />
-```
-
 ## 文章分类
 
 每篇文章按主要内容选择一个分类；具体产品、平台、语言或系列用 `tags` 标记。
@@ -231,16 +201,16 @@ import ImageCompare from '../components/ImageCompare.astro';
 
 综合近况文章即使涉及技术，也按主要写作目的归入“生活”；可复用的独立教程按主题分类。
 原“GitHub”“易语言”并入“技术”，原“日常”并入“生活”。旧分类 URL 由
-`src/data/category-redirects.mjs` 和 `public/_redirects` 兼容，URL 验收门检查直接跳转。
+`src/data/redirects.mjs` 和 `dist/_redirects` 兼容，URL 验收门检查直接跳转。
 
 ## 迁移要点（面向未来的自己）
 
 - **页面 URL**：标签 `/tags/`、归档 `/archive/YYYY/`、关于 `/about/`、友链 `/links/`、
   分类 `/category/{slug}/`；文章为 `/article/YYYY/MM/{小写 slug}/`，年月取 `pubDate`（UTC）。
-  旧 `/blog/` 导航地址、`/blog/YYYY/MM/DD/{slug}/` 和 `/blog/YYYY/MM/{slug}/` 都直接跳转到最终地址。
-  `public/_redirects` 提供 Cloudflare Workers 301（含有、无末尾斜杠两种形式）。
-  `scripts/check-urls.mjs` 对比线上基线（`urls-baseline-raw.xml`），并验证新页面和旧地址跳转；
-  未解释差异必须为 0。
+  [历史入口已冻结](docs/adr/0001-limit-legacy-article-urls.md)。`src/data/redirects.mjs` 读取旧站基线
+  `urls-baseline-raw.xml`，合并分类变更和冻结前的额外入口。新文章、年份、分页和分类只生成正式地址。
+  Astro 生成静态跳转页和 `dist/_redirects`，Cloudflare 301 规则同时覆盖有、无末尾斜杠的地址。
+  `scripts/check-urls.mjs` 按非草稿源文件核对正式页和浏览量白名单，再验证每条旧地址直达正式页。
   原始 front matter slug 保留，用于旧链接、评论和 OG 图片；`postUrl` 在生成正文地址时转小写。
   既有大小写文章地址在开发模式由 middleware 跳转，部署到 Cloudflare Workers 后由 `_redirects` 301 跳转。
   不为大小写变体重复输出 HTML，避免 Windows 文件系统覆盖正文页。
@@ -251,13 +221,14 @@ import ImageCompare from '../components/ImageCompare.astro';
   `src/data/content-date-baselines.json`：优先取 MkDocs 原文的显式更新时间，缺失时取旧仓库最后一次
   Git 修订时间（保留完整时间）。17 篇文章的来源见 [历史日期核对记录](CONTENT-DATE-BASELINES.md)；
   仅修改日期字段不会刷新页面更新时间。
-- **内容更新时间**：文章、关于页和友链页统一由 `src/lib/content-dates.mjs` 比较 Git 已提交快照，
+- **内容更新时间**：文章、关于页和友链页统一由 `src/lib/content/content-dates.mjs` 比较 Git 已提交快照，
   首次入库只建立基线；文章沿用 `pubDate` 和旧站历史更新日期，顶层页以首次入库作为创建基线。
   正文（包括错字、代码、链接与 Markdown 排版）、标题、摘要、题图、作者字段、分类、标签、阅读时间，
   以及直接引用的本地图片变化都会算更新；友链还跟踪 `src/data/friends.ts` 的数据内容。
   源文件重命名、日期/slug/发布控制字段、公共组件/样式、共享作者资料、远程资源内容不触发更新；
   CRLF/LF 与文件首尾空白也忽略，正文内部换行、缩进和硬换行保留。
   纯格式迁移若改变了正文或可见信息，仍按内容变化计算，不按 commit message 猜测是否应忽略。
+  构建时一次读取 Git 第一父链的差异，在各构建模块实例中复用日期表。开发模式在查询时重新匹配文章路径。
   Git 合并以第一父链上的合入提交时间为准，未提交修改不推进日期；页面、JSON-LD、文章 OG 元数据与
   sitemap `lastmod` 使用同一结果。读者可见日期按 UTC+8，文章发布当天的更新隐藏提示，SEO 保留完整时间；
   关于/友链的更新提示位于正文末尾。首页等聚合页及 404 不设置内容更新时间。

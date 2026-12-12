@@ -1,6 +1,6 @@
 # 站点 UI 约定
 
-站点使用 Astro 与原生 CSS。沿用米白／深绿配色、衬线标题和简洁的阅读布局；明暗主题由 `src/lib/theme.ts` 管理。
+站点使用 Astro 与原生 CSS。沿用米白／深绿配色、衬线标题和简洁的阅读布局；明暗主题由 `src/lib/browser/theme.ts` 管理。
 
 ## 公共规则
 
@@ -17,10 +17,10 @@
 | 圆角 | `--radius-sm/md/lg` | 标记／行内代码 3px，控件／卡片／图片 6px，弹窗 8px |
 | 交互尺寸 | `--control-size` | 独立控件至少 44px；正文行内链接保持自然排版 |
 | 滚动阈值 | `--scroll-trigger` | 返回顶部按钮在滚动 320px 后出现，由组件读取令牌而非自带像素 |
-| 断点 | `--bp-mini/compact/menu/measure/toc` | 480、640、960、1024、1279px；媒体查询仍写字面值，脚本侧同名常量在 `src/lib/breakpoints.ts`，对应关系由 `npm test` 核对 |
+| 断点 | `--bp-mini/compact/menu/measure/toc` | 480、640、960、1024、1279px；媒体查询仍写字面值，脚本侧同名常量在 `src/lib/browser/breakpoints.ts`，对应关系由 `npm test` 核对 |
 | 键盘入口 | `src/layouts/Base.astro` | 顶栏之前是 `.skip-link`（跳转至正文），`<main id="main" tabindex="-1">`；客户端换页完成后焦点交给 `#main` |
 | 无脚本回退 | `src/styles/header.css` | `<html>` 没有 `data-theme` 即判定脚本未执行：隐藏汉堡与三个脚本控件，导航直接展开为换行链接，顶栏不再吸顶 |
-| 原生控件配色 | `src/lib/theme.ts` | 每套主题同时输出 `color-scheme`，滚动条与表单底色跟着明暗切换 |
+| 原生控件配色 | `src/lib/browser/theme.ts` | 每套主题同时输出 `color-scheme`，滚动条与表单底色跟着明暗切换 |
 | 打印视图 | `src/styles/print.css` | 强制浅色纸面配色（含深色模式与代码块高亮），隐藏导航／目录／上下篇／评论／弹窗等交互控件，优化分页、表格与代码换行 |
 | 焦点 | `src/styles/base.css` | `:focus-visible` 统一 2px 强调色轮廓、4px 偏移；保留键盘可见状态 |
 
@@ -47,7 +47,7 @@
 
 - 新页面先复用 `.content` 或 `.wrap`，页首复用 `.page-head`；Markdown 的首个 h1 自动采用同一规则。
 - 新增样式引用现有语义令牌；媒体查询不能消费 `var()`，所以断点集中在 `tokens.css` 的 `--bp-*` 名册，
-  脚本侧同名常量在 `src/lib/breakpoints.ts`，两处对应关系和新增字面值由 `npm test` 核对；
+  脚本侧同名常量在 `src/lib/browser/breakpoints.ts`，两处对应关系和新增字面值由 `npm test` 核对；
   避免在多个页面重复覆盖相同留白。
 - 保留字形光学校正、图片尺寸、表格／代码横向滚动等局部几何规则。
 - 样式入口为 `src/styles/global.css`，功能规则放入对应文件，避免继续堆叠覆盖规则。

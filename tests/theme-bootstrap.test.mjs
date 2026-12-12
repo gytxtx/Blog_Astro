@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
-import { themeBootstrapScript } from '../src/lib/theme-bootstrap.ts';
-import { THEMES } from '../src/lib/theme.ts';
+import { themeBootstrapScript } from '../src/lib/browser/theme-bootstrap.ts';
+import { THEMES } from '../src/lib/browser/theme.ts';
 
 function documentStub() {
   const doc = new EventTarget();

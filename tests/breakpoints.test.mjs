@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { BREAKPOINTS } from '../src/lib/breakpoints.ts';
+import { BREAKPOINTS } from '../src/lib/browser/breakpoints.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const TOKENS = path.join(root, 'src/styles/tokens.css');
