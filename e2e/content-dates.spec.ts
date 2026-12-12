@@ -47,9 +47,9 @@ for (const width of [1280, 390]) {
     await page.goto('/article/2025/04/github-block-cn-ip/');
     await expect(page.locator('main h1')).not.toBeEmpty();
     const articleModified = await page.locator('meta[property="article:modified_time"]').getAttribute('content');
-    await expect(page.locator('.byline time')).toHaveAttribute('datetime', articleModified!);
-    await expect(page.locator('.byline time')).toHaveText(new Date(articleModified!).toLocaleDateString('zh-CN', {
-      year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Shanghai',
+    await expect(page.locator('.post-header time[itemprop="dateModified"]')).toHaveAttribute('datetime', articleModified!);
+    await expect(page.locator('.post-header time[itemprop="dateModified"]')).toHaveText(new Date(articleModified!).toLocaleDateString('en-CA', {
+      year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Shanghai',
     }));
     await expect(page.locator('astro-error-overlay, vite-error-overlay')).toHaveCount(0);
     expect(runtimeErrors).toEqual([]);

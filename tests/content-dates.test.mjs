@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createContentDates } from '../src/lib/content/content-dates.mjs';
-import { formatContentDate, shouldShowUpdated } from '../src/lib/content/content-date-display.mjs';
+import { formatContentDate, formatContentDateTime, shouldShowUpdated } from '../src/lib/content/content-date-display.mjs';
 
 const POST = 'src/content/blog/post.md';
 const URL = '/article/2025/03/example/';
@@ -268,7 +268,8 @@ test('显示按 UTC+8 跨日，文章同日修改隐藏提示，SEO 日期仍可
   assert.equal(shouldShowUpdated(published, nextDay), true);
   assert.equal(shouldShowUpdated(published, undefined), false);
   assert.equal(shouldShowUpdated(published, new Date('2026-10-25')), false);
-  assert.equal(formatContentDate(nextDay), '2026年10月27日');
-  assert.equal(formatContentDate(nextDay, false), '10月27日');
+  assert.equal(formatContentDate(nextDay), '2026-10-27');
+  assert.equal(formatContentDate(nextDay, false), '10-27');
+  assert.equal(formatContentDateTime(new Date('2026-12-08T03:45:14Z')), '2026-12-08 11:45:14');
   assert.equal(sameDay.toISOString(), '2026-10-26T15:59:59.000Z');
 });
