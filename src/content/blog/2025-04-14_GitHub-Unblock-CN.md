@@ -2,17 +2,12 @@
 title: "GitHub 暂时取消未登录用户从中国访问的限制"
 description: "2025 年 4 月 13 日 4:01(UTC+8) 左右，GitHub 因配置变更导致未登录用户从中国访问 GitHub.com 时出现访问限制。已登录用户仍可正常访问。该问题于 2025 年 4 月 13 日 22:55(UTC+8) 得到解决。"
 pubDate: "2025-04-14"
-updatedDate: "2025-08-23"
 slug: "GitHub-Unblock-CN"
-authors:
-  - "gytxtx"
 categories:
   - "技术"
 tags:
   - "GitHub"
   - "技术"
-readtime: 2
-comments: true
 ---
 ## 摘要
 **2025 年 4 月 13 日 4:01(UTC+8)** 左右，GitHub 因配置变更导致未登录用户从中国访问 GitHub.com 时出现访问限制。已登录用户仍可正常访问。该问题于 **2025 年 4 月 13 日 22:55(UTC+8)** 得到解决。

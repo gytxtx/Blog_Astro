@@ -18,7 +18,7 @@ import { articleUrl } from './post-url.mjs';
 /** @typedef {{ revisions: Revision[], blobs: Map<string, string> }} History */
 /** @typedef {{ revision: Revision, sourcePath: string, source: string, signature: string }} Snapshot */
 
-const CONTENT_FIELDS = ['title', 'description', 'heroImage', 'authors', 'categories', 'tags', 'readtime'];
+const CONTENT_FIELDS = ['title', 'description', 'heroImage', 'categories', 'tags'];
 /** @type {Record<string, string[]>} */
 const TOP_PAGES = {
   '/about/': ['src/pages/about.md', 'src/pages/blog/about.md'],
@@ -53,7 +53,7 @@ export function markdown(source) {
 /** @param {Frontmatter} data */
 function contentMetadata(data) {
   return Object.fromEntries(CONTENT_FIELDS.map((key) => [key, data[key] ?? (
-    key === 'authors' ? ['gytxtx'] : key === 'categories' || key === 'tags' ? [] : null
+    key === 'categories' || key === 'tags' ? [] : null
   )]));
 }
 

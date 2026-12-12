@@ -51,13 +51,11 @@ test('文章页的语义边界、元数据与无障碍树适配 Chrome 阅读模
   expect(meta.articleAuthor).toBe('KFACBT');
   expect(meta.ogTitle).toBe(meta.h1);
 
-  // 去样式阅读时，文章元信息与作者栏保持空白分隔、不粘连。
-  const headerText = await page.evaluate(() => ({
-    meta: document.querySelector('.post-header .meta')?.textContent?.replace(/\s+/g, ' ').trim(),
-    byline: document.querySelector('.post-header .byline')?.textContent?.replace(/\s+/g, ' ').trim(),
-  }));
-  expect(headerText.meta).toBe('2026年8月16日 玩机 1,378 字 约 6 分钟');
-  expect(headerText.byline).toContain('KFACBT 更新于 ');
+  // 去样式阅读时，文章元信息保持空白分隔、不粘连。
+  const headerMeta = await page.evaluate(() =>
+    document.querySelector('.post-header .meta')?.textContent?.replace(/\s+/g, ' ').trim(),
+  );
+  expect(headerMeta).toMatch(/^2026-08-16 玩机 1,378 字 约 \d+ 分钟 更新于 \d{4}-\d{2}-\d{2}$/);
 
   // 无标题终端代码块不再向无障碍树暴露 "Terminal window" 或装饰性 Figcaption。
   const cdp = await page.context().newCDPSession(page);

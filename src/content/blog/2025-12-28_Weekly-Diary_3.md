@@ -2,14 +2,9 @@
 title: "琐事记 #3：训练日常、烫伤、长春一日游"
 description: "欢迎回来。 还有几天就是 2026 年了，提前祝各位新年快乐。"
 pubDate: "2025-12-28"
-updatedDate: "2026-05-22"
 slug: "Weekly-Diary_3"
-authors:
-  - "gytxtx"
 categories:
   - "生活"
-readtime: 7
-comments: true
 ---
 欢迎回来。
 

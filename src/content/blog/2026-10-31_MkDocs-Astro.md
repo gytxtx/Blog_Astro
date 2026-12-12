@@ -3,12 +3,8 @@ title: "从 MkDocs 到 Astro"
 description: "聊聊 Material for MkDocs 的维护现状、RSS 与文章摘要的使用痛点，以及我为什么决定摆脱现有主题的设计限制，重新打造自己的个人博客。"
 pubDate: "2026-10-31"
 slug: "MkDocs-Astro"
-authors:
-  - "gytxtx"
 categories:
   - "建站"
-readtime: 6
-comments: true
 ---
 
 本站之前一直使用 MkDocs 框架和 Material for MkDocs 主题搭建。

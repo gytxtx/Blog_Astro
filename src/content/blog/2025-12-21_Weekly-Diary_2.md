@@ -3,12 +3,8 @@ title: "琐事记 #2：被打、大赛后续、办卡"
 description: "各位好。 这个周末心情并不算好，但还是决定把这一周记下来。写的时候情绪可能有些激动，如有不妥之处，还请见谅。"
 pubDate: "2025-12-21"
 slug: "Weekly-Diary_2"
-authors:
-  - "gytxtx"
 categories:
   - "生活"
-readtime: 5
-comments: true
 ---
 各位好。
 

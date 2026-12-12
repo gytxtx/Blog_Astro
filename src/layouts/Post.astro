@@ -5,7 +5,6 @@ import { SITE } from '../consts';
 import Giscus from '../components/Giscus.astro';
 import Toc from '../components/Toc.astro';
 import { Icon } from 'astro-icon/components';
-import { authors } from '../data/authors';
 import { Image } from 'astro:assets';
 import FormattedDate from '../components/FormattedDate.astro';
 import PostViews from '../components/PostViews.astro';
@@ -23,7 +22,7 @@ interface Props {
 }
 
 const { post, readtime, headings, prev, next } = Astro.props;
-const author = authors[post.data.authors[0]] ?? { name: post.data.authors[0] };
+const authorName = SITE.shortName;
 const { heroImage } = post.data;
 const dates = getPageDates(Astro.url.pathname);
 const modifiedDate = dates.modified ?? post.data.pubDate;
@@ -42,8 +41,8 @@ const jsonLd = {
   dateModified: modifiedDate.toISOString(),
   url: new URL(postUrl(post), Astro.site).href,
   image: new URL(ogImage, Astro.site).href,
-  author: { '@type': 'Person', name: author.name },
-  publisher: { '@type': 'Person', name: author.name },
+  author: { '@type': 'Person', name: authorName },
+  publisher: { '@type': 'Person', name: authorName },
   inLanguage: 'zh-CN',
   wordCount: words,
   keywords: [...post.data.categories, ...post.data.tags].join(', ') || undefined,
@@ -57,7 +56,7 @@ const jsonLd = {
   tocHeadings={headings}
   article={{
     title: post.data.title,
-    author: author.name,
+    author: authorName,
     publishedTime: post.data.pubDate,
     modifiedTime: modifiedDate,
     section: post.data.categories[0],
@@ -68,20 +67,14 @@ const jsonLd = {
   <div class="wrap post-layout">
     <article class="post-article" itemscope itemtype="https://schema.org/BlogPosting">
       <header class="post-header" data-pagefind-body>
+        <h1 itemprop="headline" data-post-title="post" transition:name={titleTransitionName(post.data.slug)} transition:animate={titleMorph}>{post.data.title}</h1>
+        <span class="sr-only" data-pagefind-ignore itemprop="author" itemscope itemtype="https://schema.org/Person"><span itemprop="name">{authorName}</span></span>
         <div class="meta" data-pagefind-ignore>
           {post.data.draft && <><span class="draft">草稿</span>{' '}</>}
           <FormattedDate date={post.data.pubDate} itemProp="datePublished" />
           {post.data.categories.map((c) => <>{' '}<a href={`/category/${categorySlug(c)}/`}>{c}</a></>)}
-          {' '}<span class="post-stats">
-            <span>{formatWords(words)}</span>
-            {' '}<span>约 {readtime} 分钟</span>
-            {' '}<PostViews path={postUrl(post)} increment />
-          </span>
-        </div>
-        <h1 itemprop="headline" data-post-title="post" transition:name={titleTransitionName(post.data.slug)} transition:animate={titleMorph}>{post.data.title}</h1>
-        <div class="byline" data-pagefind-ignore>
-          {author.avatar && <Image src={author.avatar} alt="" width={24} height={24} densities={[1, 2]} />}
-          <span itemprop="author" itemscope itemtype="https://schema.org/Person"><b itemprop="name">{author.name}</b></span>
+          {' '}<span>{formatWords(words)}</span>
+          {' '}<span>约 {readtime} 分钟</span>
           {showUpdated && updatedDate && (
             <>
               {' '}
@@ -90,6 +83,7 @@ const jsonLd = {
               </span>
             </>
           )}
+          {' '}<PostViews path={postUrl(post)} increment />
         </div>
       </header>
 

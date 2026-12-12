@@ -2,16 +2,11 @@
 title: "停更三年项目后，一个中学生亲历的易语言消亡史"
 description: "最近，我停止维护了我开发了 3 年的项目，总感觉不写点什么说不过去，于是就有了这篇文章。"
 pubDate: "2025-06-03"
-updatedDate: "2025-06-06"
 slug: "eyuyan"
-authors:
-  - "gytxtx"
 categories:
   - "技术"
 tags:
   - "易语言"
-readtime: 8
-comments: true
 ---
 最近，我停止维护了我开发了 3 年的项目，总感觉不写点什么说不过去，于是就有了这篇文章。
 

@@ -3,12 +3,8 @@ title: "使用 Cloudflare DNS 轻松实现域名重定向"
 description: "喜迎国庆假期，可算有时间了，那就写一篇博客吧 （水） 我之前也有重定向域名的需求，但不想消耗服务器资源 （说到底还是没有钱） ，当时的我采取了用静态网页托管 + JavaScript 重定向的方式。这篇文章将会记录使用 Cloudflare DNS 实现域名重定向的方法。"
 pubDate: "2025-10-01"
 slug: "Cloudflare-Redirect"
-authors:
-  - "gytxtx"
 categories:
   - "建站"
-readtime: 5
-comments: true
 ---
 喜迎国庆假期，可算有时间了，那就写一篇博客吧 ~~（水）~~
 

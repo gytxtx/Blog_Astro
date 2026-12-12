@@ -3,12 +3,8 @@ title: "趁我还记得"
 description: "记录入冬以来的一些事情，关于技能大赛，以及一个倒霉的周末。"
 pubDate: "2026-12-09"
 slug: "Before-I-Forget"
-authors:
-  - "gytxtx"
 categories:
   - "生活"
-readtime: 10
-comments: true
 ---
 
 已经有一段时间没有写博客了，这段时间也发生了很多事情。

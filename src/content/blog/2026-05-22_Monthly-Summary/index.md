@@ -3,12 +3,8 @@ title: "停更的这几个月，我在做什么"
 description: "各位好久不见。 已经有好几个月没更新博客了。期间其实有好几次想写点什么，但总感觉不知道该从哪里开始。 这篇文章就当作一次近况总结吧，和大家聊聊这段时间我折腾过的一些事情。"
 pubDate: "2026-05-22"
 slug: "Monthly-Summary"
-authors:
-  - "gytxtx"
 categories:
   - "生活"
-readtime: 6
-comments: true
 ---
 各位好久不见。
 

@@ -38,7 +38,7 @@ export async function getPostsForIndex(): Promise<Post[]> {
   return [...posts.filter((p) => p.data.pin), ...posts.filter((p) => !p.data.pin)];
 }
 
-/** "2026年8月16日"，withYear=false 时为 "8月16日"。读者可见日期统一按 UTC+8；URL 仍按 UTC。 */
+/** "2026-08-16"，withYear=false 时为 "08-16"。读者可见日期统一按 UTC+8；URL 仍按 UTC。 */
 export function formatDate(d: Date, withYear = true): string {
   return formatContentDate(d, withYear);
 }
@@ -75,7 +75,7 @@ function readingStats(post: Post) {
 }
 
 export function readingTime(post: Post): number {
-  return post.data.readtime || readingStats(post)?.minutes || 1;
+  return readingStats(post)?.minutes || 1;
 }
 
 export function wordCount(post: Post): number {
