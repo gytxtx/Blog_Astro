@@ -15,6 +15,7 @@ export function initThemeButton() {
   };
   label();
   button.onclick = () => {
+    button.classList.add('switched');
     window.__setTheme?.(MODES[(MODES.indexOf(current()) + 1) % MODES.length]);
     label();
   };

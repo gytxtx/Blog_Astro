@@ -128,6 +128,28 @@ test('分页只横移，前进与后退方向相反', async ({ page }) => {
   await expect.poll(animations).toEqual(expect.arrayContaining(['vt-in-left', 'vt-out-right']));
 });
 
+test('主题图标仅在手动切换时转入，减少动态效果时保持静止', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  const button = page.locator('#theme-btn');
+  const icon = button.locator('svg:visible');
+  await expect(icon).toHaveCSS('animation-name', 'none');
+  for (const mode of ['light', 'dark', 'auto']) {
+    await button.click();
+    await expect(icon).toHaveClass(new RegExp(`\\bi-${mode}\\b`));
+    await expect(icon).toHaveCSS('animation-name', 'icon-in');
+    await expect(icon).toHaveCSS('animation-duration', '0.25s');
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme-switching');
+  }
+  await page.locator('#site-nav a[href="/category/"]').click();
+  await expect(page).toHaveURL('/category/');
+  await expect(icon).toHaveCSS('animation-name', 'none');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await button.click();
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'light');
+  await expect(icon).toHaveCSS('animation-name', 'none');
+});
+
 test('同色主题跳过整页过渡，连点后只保留最后的模式', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');

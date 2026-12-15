@@ -133,10 +133,22 @@ html[data-mode='dark'] #theme-btn .i-dark {
   gap: 0.3em;
 }
 
+@keyframes icon-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .nav a {
     transition: color var(--motion-fast) var(--ease-ui),
       background-size var(--motion-fast) var(--ease-ui);
+  }
+
+  /* 手动切换时新图标转入，首次加载和换页时保持静止。 */
+  #theme-btn.switched svg {
+    animation: icon-in var(--motion-enter) var(--ease-enter);
   }
 
   .header-actions button:active svg {

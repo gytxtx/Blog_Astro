@@ -69,7 +69,7 @@
 | 用途 | 令牌 | 时长 |
 | --- | --- | --- |
 | 悬停、颜色、箭头与目录指示 | `--motion-fast` | `180ms` |
-| 回顶按钮显隐 | `--motion-enter` | `250ms` |
+| 回顶按钮显隐、主题图标转入 | `--motion-enter` | `250ms` |
 | 普通换页、主题淡变 | `--motion-fade` | `160ms` |
 | 分页横移、共享文章标题变形 | `--motion-page` / `--motion-title` | `200ms` / `320ms` |
 | 标题放大、缩小的交接 | `--motion-handoff` / `--motion-handoff-late` | `100ms` / `80ms` |
