@@ -20,13 +20,10 @@ document.addEventListener('astro:page-load', () => {
 // ===== 站内跳转进度条 =====
 // 200ms 内完成的跳转不显示，避免每次点链接都闪一下。
 // 增长用缓出曲线配递减增量，先快后慢；到达 100% 后整体淡出。
-// 节奏数值全部来自 tokens.css 的 --motion-progress-* 与 --motion-page。
+// 节奏数值全部来自 tokens.css 的 --motion-progress-*。
 const PROGRESS_STEPS = [12, 26, 42, 58, 71, 81, 88, 92];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const progressBar = () => document.querySelector<HTMLElement>('.nav-progress');
-const progressDuration = (ms: number) => (reducedMotion.matches ? 0 : ms);
-// getComputedStyle 将 CSS 时长（包括变量与 calc）统一序列化成秒。
-const transitionTime = (el: HTMLElement) => parseFloat(getComputedStyle(el).transitionDuration) * 1000;
 // 自定义属性保留书写形式，不会归一化，所以单位要自己认。
 const tokenTime = (name: string) => {
   const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -42,15 +39,28 @@ const stopProgress = () => {
   progressTimers = [];
 };
 const resetProgress = (bar: HTMLElement) => {
-  bar.classList.remove('is-done');
+  bar.classList.remove('is-visible');
   bar.style.transition = 'none';
   bar.style.transform = 'scaleX(0)';
   bar.style.opacity = '0';
 };
 const setProgress = (bar: HTMLElement, value: number, duration: string) => {
-  bar.style.transition = `transform ${reducedMotion.matches ? '0ms' : duration} var(--ease-progress), opacity ${reducedMotion.matches ? '0ms' : 'var(--motion-fast)'} linear`;
+  bar.style.transition = `transform ${duration} var(--ease-progress), opacity var(--motion-fast) linear`;
   bar.style.transform = `scaleX(${value / 100})`;
 };
+
+function showStaticProgress(bar: HTMLElement) {
+  stopProgress();
+  bar.style.transition = 'none';
+  bar.style.transform = 'scaleX(1)';
+}
+
+reducedMotion.addEventListener('change', () => {
+  const bar = progressBar();
+  if (!bar || !reducedMotion.matches) return;
+  if (progressVisible) showStaticProgress(bar);
+  else resetProgress(bar);
+});
 
 function startProgress(event: Event) {
   stopProgress();
@@ -70,7 +80,7 @@ function startProgress(event: Event) {
   };
   if (signal.aborted) return cancel();
   signal.addEventListener('abort', cancel, { once: true });
-  const page = tokenTime('--motion-page');
+  const interval = tokenTime('--motion-progress-interval');
   const step = tokenTime('--motion-progress-step');
   const ramp = tokenTime('--motion-progress-ramp');
   progressTimers.push(
@@ -78,8 +88,10 @@ function startProgress(event: Event) {
       const el = progressBar();
       if (!el) return;
       progressVisible = true;
+      el.classList.add('is-visible');
       el.style.opacity = '1';
-      setProgress(el, PROGRESS_STEPS[0], 'var(--motion-page)');
+      if (reducedMotion.matches) return showStaticProgress(el);
+      setProgress(el, PROGRESS_STEPS[0], 'var(--motion-progress-interval)');
       PROGRESS_STEPS.slice(1).forEach((value, i) => {
         progressTimers.push(
           window.setTimeout(
@@ -87,7 +99,7 @@ function startProgress(event: Event) {
               const current = progressBar();
               if (current) setProgress(current, value, `${step + i * ramp}ms`);
             },
-            (i + 1) * page,
+            (i + 1) * interval,
           ),
         );
       });
@@ -100,25 +112,14 @@ function finishProgress() {
   progressSignal = null;
   const bar = progressBar();
   if (!bar) return;
-  if (!progressVisible) return resetProgress(bar);
+  const visible = progressVisible;
   progressVisible = false;
-  setProgress(bar, 100, 'var(--motion-fast)');
-  progressTimers.push(
-    window.setTimeout(() => {
-      const el = progressBar();
-      if (!el) return;
-      el.classList.add('is-done');
-      // 等 CSS 实际扫光完整播放，再淡出；时长调整和减少动效都跟随样式。
-      const sweepTime = parseFloat(getComputedStyle(el, '::after').animationDuration) * 1000;
-      progressTimers.push(
-        window.setTimeout(() => {
-          el.style.transition = `opacity ${reducedMotion.matches ? '0ms' : 'var(--motion-enter)'} linear`;
-          el.style.opacity = '0';
-          progressTimers.push(window.setTimeout(() => resetProgress(el), progressDuration(transitionTime(el))));
-        }, progressDuration(sweepTime)),
-      );
-    }, progressDuration(transitionTime(bar))),
-  );
+  if (!visible || reducedMotion.matches) return resetProgress(bar);
+  // 只用 CSS 延迟淡出，不留下可能误关下一次导航的收尾定时器。
+  bar.style.transition = 'transform var(--motion-progress-fill) var(--ease-progress), ' +
+    'opacity var(--motion-progress-fade) linear var(--motion-progress-fill)';
+  bar.style.transform = 'scaleX(1)';
+  bar.style.opacity = '0';
 }
 
 document.addEventListener('astro:before-preparation', startProgress);

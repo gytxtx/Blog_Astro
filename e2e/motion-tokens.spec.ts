@@ -9,10 +9,9 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     const apply = () => {
       const root = document.documentElement.style;
-      root.setProperty('--motion-page', '1s');
+      root.setProperty('--motion-title', '1s');
       root.setProperty('--motion-handoff', '200ms');
       root.setProperty('--motion-handoff-late', '120ms');
-      root.setProperty('--motion-sweep', '0.9s');
     };
     document.addEventListener('DOMContentLoaded', apply);
     document.addEventListener('astro:after-swap', apply);
@@ -50,7 +49,8 @@ test('进度条的起笔延迟与逐段时长都来自令牌，不在脚本里�
       root.setProperty('--motion-progress-delay', '400ms');
       root.setProperty('--motion-progress-step', '700ms');
       root.setProperty('--motion-progress-ramp', '111ms');
-      root.setProperty('--motion-page', '250ms');
+      root.setProperty('--motion-progress-interval', '200ms');
+      root.setProperty('--motion-page', '2s');
     };
     document.addEventListener('DOMContentLoaded', apply);
     document.addEventListener('astro:after-swap', apply);
@@ -67,35 +67,123 @@ test('进度条的起笔延迟与逐段时长都来自令牌，不在脚本里�
   });
   await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '分类', exact: true }).click();
   const seen = () => page.evaluate(() => (window as unknown as { progressTransitions: string[] }).progressTransitions.join('\n'));
-  // 700 → 811 → 922：首段时长加上每段增量，节奏间隔用 --motion-page。
+  // 700 → 811 → 922：首段时长加上每段增量，增长间隔与分页时长无关。
   await expect.poll(seen).toContain('transform 700ms');
   await expect.poll(seen).toContain('transform 811ms');
   await expect.poll(seen).toContain('transform 922ms');
   await expect(page).toHaveURL('/category/');
 });
 
-test('慢导航完成后，进度条等待自定义扫光时长结束才淡出', async ({ page }) => {
+test('慢导航结束后补满并淡出，无扫光，合计 200ms', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.nav-progress').evaluate((element) => {
-    const timing: { start?: number; elapsed?: number } = {};
-    Object.assign(window, { sweepTiming: timing });
-    const observer = new MutationObserver(() => {
-      if (!element.classList.contains('is-done')) return;
-      timing.start ??= performance.now();
-      if ((element as HTMLElement).style.opacity === '0') {
-        timing.elapsed = performance.now() - timing.start;
-        observer.disconnect();
-      }
-    });
-    observer.observe(element, { attributes: true, attributeFilter: ['class', 'style'] });
-  });
   await page.route('**/category/', async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 350));
+    await new Promise((resolve) => setTimeout(resolve, 500));
     await route.continue();
   });
-  await page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '分类', exact: true }).click();
+  await page.locator('#site-nav a[href="/category/"]').click();
   await expect(page).toHaveURL('/category/');
-  const elapsed = () => page.evaluate(() => (window as unknown as { sweepTiming: { elapsed?: number } }).sweepTiming.elapsed);
-  await expect.poll(elapsed).toBeGreaterThanOrEqual(850);
-  await expect.poll(() => page.locator('.nav-progress').evaluate((element) => getComputedStyle(element).opacity)).toBe('0');
+  const progress = page.locator('.nav-progress');
+  await expect(progress).toHaveCSS('transition-duration', '0.08s, 0.12s');
+  await expect(progress).toHaveCSS('transition-delay', '0s, 0.08s');
+  await expect(progress).toHaveCSS('opacity', '0');
+  expect(await progress.evaluate(el => getComputedStyle(el, '::after').animationName)).toBe('none');
 });
+
+test('减少动态效果时慢导航仅显示静态提示，取消后不残留', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  let release!: () => void;
+  const paused = new Promise<void>((resolve) => { release = resolve; });
+  await page.route('**/category/', async (route) => {
+    await paused;
+    await route.continue();
+  });
+  await page.locator('#site-nav a[href="/category/"]').click();
+  const progress = page.locator('.nav-progress');
+  try {
+    await expect(progress).toHaveCSS('opacity', '1');
+    await expect(progress).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+    await expect(progress).toHaveCSS('transition-duration', '0s');
+    await page.locator('#site-nav a[href="/about/"]').click();
+    await expect(page).toHaveURL('/about/');
+    await expect(progress).toHaveCSS('opacity', '0');
+  } finally {
+    release();
+  }
+});
+
+test('分页只横移，前进与后退方向相反', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    document.addEventListener('astro:after-swap', () => {
+      document.documentElement.style.setProperty('--motion-page', '1s');
+    });
+  });
+  const animations = () => page.evaluate(() => document.getAnimations()
+    .filter((a): a is CSSAnimation => a instanceof CSSAnimation)
+    .map(a => a.animationName));
+  await page.locator('.pager [rel=next]').click();
+  await expect.poll(animations).toEqual(expect.arrayContaining(['vt-in-right', 'vt-out-left']));
+  await page.goBack();
+  await expect.poll(animations).toEqual(expect.arrayContaining(['vt-in-left', 'vt-out-right']));
+});
+
+test('同色主题跳过整页过渡，连点后只保留最后的模式', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  const root = page.locator('html');
+  const button = page.locator('#theme-btn');
+  await button.evaluate(el => (el as HTMLElement).click());
+  await expect(root).toHaveAttribute('data-mode', 'light');
+  await expect(root).not.toHaveAttribute('data-theme-switching');
+  const started = await button.evaluate((el) => {
+    const btn = el as HTMLElement;
+    btn.click();
+    const started = document.documentElement.hasAttribute('data-theme-switching');
+    btn.click();
+    return started;
+  });
+  expect(started).toBe(true);
+  await expect(root).toHaveAttribute('data-mode', 'auto');
+  await expect(root).toHaveAttribute('data-theme', 'github-light');
+  await expect(root).not.toHaveAttribute('data-theme-switching');
+  await page.reload();
+  await expect(root).toHaveAttribute('data-mode', 'auto');
+});
+
+test('窄屏菜单、目录与搜索互切时旧面板不参与退场', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/article/2026/08/pixel-5-volte-troubleshooting/');
+  await page.locator('#nav-btn').click();
+  await expect(page.locator('#site-nav')).toHaveCSS('transition-duration', '0.16s, 0.16s, 0.16s');
+  await page.locator('#toc-btn').click();
+  await expect(page.locator('#site-nav')).toHaveCSS('transition-property', 'none');
+  await expect(page.locator('#site-nav')).toBeHidden();
+  await expect(page.locator('#header-toc')).toHaveCSS('transition-duration', '0.16s, 0.16s, 0.16s');
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('#header-toc')).toHaveCSS('transition-property', 'none');
+  await expect(page.locator('#header-toc')).toBeHidden();
+  await expect(page.locator('#search-dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#search-btn')).toBeFocused();
+  await expect(page.locator('#search-dialog')).toBeHidden();
+});
+
+for (const scenario of ['减少动态效果', '不支持文档过渡']) {
+  test(`${scenario}时换页和主题切换不执行标题变形或整页动画`, async ({ page }) => {
+    if (scenario === '减少动态效果') await page.emulateMedia({ reducedMotion: 'reduce' });
+    else await page.addInitScript(() => Object.defineProperty(document, 'startViewTransition', { value: undefined }));
+    await page.goto('/');
+    const entry = await findEntry(page, '/article/2026/09/cat/');
+    await entry.evaluate((link) => link.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await entry.click();
+    await expect(page.locator('[data-post-title="post"]')).toBeVisible();
+    expect(await titleAnimations(page)).toEqual([]);
+    await expect(page.locator('#main')).toBeFocused();
+    await page.locator('#theme-btn').click();
+    await page.locator('#theme-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'github-dark');
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme-switching');
+    expect(await titleAnimations(page)).toEqual([]);
+  });
+}

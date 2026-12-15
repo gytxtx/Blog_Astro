@@ -133,47 +133,42 @@ html[data-mode='dark'] #theme-btn .i-dark {
   gap: 0.3em;
 }
 
-@keyframes icon-in {
-  from {
-    opacity: 0;
-    transform: rotate(-90deg) scale(0.6);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .nav a {
     transition: color var(--motion-fast) var(--ease-ui),
       background-size var(--motion-fast) var(--ease-ui);
   }
 
-  /* 主题按钮切到下一档时，新图标转入；只在点过之后（.switched），翻页和首次加载不转 */
-
-  #theme-btn.switched svg {
-    animation: icon-in var(--motion-enter) var(--ease-enter);
-  }
-
   .header-actions button:active svg {
     transform: scale(0.88);
   }
 
-  /* 窄屏导航面板：淡入并轻微下落，收起时反向 */
+  /* 互切时立即收起旧面板，避免关闭动画覆盖新内容。 */
+  .site-header:has(#search-dialog[open]) :is(.nav, .toc-panel),
+  .site-header[data-nav-open] .toc-panel,
+  .site-header:has(.toc-panel:not([hidden])) .nav {
+    transition: none;
+  }
 
   @media (max-width: 960px) {
     .nav {
-      transition: opacity var(--motion-enter) var(--ease-enter),
-        transform var(--motion-enter) var(--ease-enter),
-        display var(--motion-enter) allow-discrete;
+      transition: opacity var(--motion-panel-in) var(--ease-enter),
+        transform var(--motion-panel-in) var(--ease-enter),
+        display var(--motion-panel-in) allow-discrete;
     }
 
-    .site-header:not([data-nav-open]) .nav {
+    html[data-theme] .site-header:not([data-nav-open]) .nav {
+      transition-duration: var(--motion-panel-out);
+      transition-timing-function: var(--ease-exit);
+      pointer-events: none;
       opacity: 0;
-      transform: translateY(calc(-1 * var(--motion-distance)));
+      transform: translateY(calc(-1 * var(--motion-panel-distance)));
     }
 
     @starting-style {
       .site-header[data-nav-open] .nav {
         opacity: 0;
-        transform: translateY(calc(-1 * var(--motion-distance)));
+        transform: translateY(calc(-1 * var(--motion-panel-distance)));
       }
     }
   }

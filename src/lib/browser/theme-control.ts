@@ -14,28 +14,8 @@ export function initThemeButton() {
     button.title = text;
   };
   label();
-  let target: ThemeMode | null = null;
-  let latest: ViewTransition | null = null;
   button.onclick = () => {
-    button.classList.add('switched');
-    target = MODES[(MODES.indexOf(target ?? current()) + 1) % MODES.length];
-    const swap = () => {
-      if (target) window.__setTheme?.(target);
-      label();
-    };
-    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const root = document.documentElement;
-      root.dataset.themeSwitching = '';
-      const transition = latest = document.startViewTransition(swap);
-      transition.ready.catch(() => {});
-      transition.finished.finally(() => {
-        if (latest !== transition) return;
-        delete root.dataset.themeSwitching;
-        target = null;
-      }).catch(() => {});
-    } else {
-      swap();
-      target = null;
-    }
+    window.__setTheme?.(MODES[(MODES.indexOf(current()) + 1) % MODES.length]);
+    label();
   };
 }

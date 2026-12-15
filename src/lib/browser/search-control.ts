@@ -21,7 +21,6 @@ const processResult = (result: SearchResult) => {
 };
 
 let resource: Promise<void> | null = null;
-let ui: { destroy?: () => void } | null = null;
 let stopViewport: (() => void) | null = null;
 
 // 软键盘可能只缩小视觉视口。弹窗跟随实际可见区域，关闭和换页时释放监听。
@@ -73,6 +72,7 @@ export function initSearch() {
   const retry = document.getElementById('search-retry');
   const container = document.getElementById('pagefind-search');
   if (!trigger || !dialog || !status || !retry || !container) return;
+  if (container.dataset.pfInit) status.hidden = true;
   let preparing = false;
   const prepare = async () => {
     if (container.dataset.pfInit || preparing) {
@@ -90,9 +90,9 @@ export function initSearch() {
     container.setAttribute('aria-busy', 'true');
     try {
       await loadPagefind();
-      if (!dialog.isConnected) return;
+      if (!dialog.isConnected || !dialog.open) return;
       container.replaceChildren();
-      ui = new window.PagefindUI!({ element: container, showImages: false, translations: TRANSLATIONS, processResult });
+      new window.PagefindUI!({ element: container, showImages: false, translations: TRANSLATIONS, processResult });
       container.dataset.pfInit = '1';
       status.hidden = true;
       if (dialog.open) container.querySelector<HTMLInputElement>('input')?.focus();
@@ -116,18 +116,25 @@ export function initSearch() {
   retry.onclick = () => { void prepare(); };
   dialog.onclick = (event) => { if (event.target === dialog) dialog.close(); };
   dialog.onclose = () => {
-    if (!trigger.isConnected) return;
+    if (!trigger.isConnected || dialog.open) return;
     stopViewport?.();
     stopViewport = null;
-    trigger.focus();
+    if (!document.querySelector('.site-header [aria-expanded="true"]')) {
+      trigger.focus({ preventScroll: true });
+    }
   };
 }
 
 document.addEventListener('astro:before-swap', () => {
   stopViewport?.();
   stopViewport = null;
-  ui?.destroy?.();
-  ui = null;
+  // 保留搜索容器，避免在索引请求途中销毁 Pagefind 的共享 Worker。
+  // 同页重开保留查询，换页仍从空输入框开始。
+  const input = document.querySelector<HTMLInputElement>('#pagefind-search input');
+  if (input?.value) {
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
 });
 document.addEventListener('keydown', (event) => {
   if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return;

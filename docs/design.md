@@ -69,16 +69,25 @@
 | 用途 | 令牌 | 时长 |
 | --- | --- | --- |
 | 悬停、颜色、箭头与目录指示 | `--motion-fast` | `180ms` |
-| 菜单、搜索弹窗、主题、回顶、折叠目录 | `--motion-enter` | `250ms` |
-| 分页与共享文章标题变形 | `--motion-page` | `320ms` |
-| 页面退出与淡出 | `--motion-exit` / `--motion-fade` | `220ms` / `120ms` |
-| 进度条起笔延迟与每段增长 | `--motion-progress-delay` / `-step` / `-ramp` | `200ms` 延迟，`260ms` 起每段 `+90ms` |
-| 进度条扫光与标题交接 | `--motion-sweep` / `--motion-handoff` / `-late` | `500ms` / `100ms` / `80ms` |
+| 回顶按钮显隐 | `--motion-enter` | `250ms` |
+| 普通换页、主题淡变 | `--motion-fade` | `160ms` |
+| 分页横移、共享文章标题变形 | `--motion-page` / `--motion-title` | `200ms` / `320ms` |
+| 标题放大、缩小的交接 | `--motion-handoff` / `--motion-handoff-late` | `100ms` / `80ms` |
+| 菜单、搜索、窄屏目录开合 | `--motion-panel-in` / `--motion-panel-out` | `160ms` / `120ms` |
+| 进度条显示延迟与增长间隔 | `--motion-progress-delay` / `--motion-progress-interval` | `200ms` / `320ms` |
+| 进度条分段时长与每段增量 | `--motion-progress-step` / `--motion-progress-ramp` | `260ms` / `90ms` |
+| 进度条补满与淡出 | `--motion-progress-fill` / `--motion-progress-fade` | `80ms` / `120ms` |
 
-- 缓动曲线：进入用 `--ease-enter`，退出用 `--ease-exit`，颜色用 `--ease-ui`，进度条用 `--ease-progress`。
-- 位移幅度：常规进入 `--motion-distance`（`8px`），分页过渡 `--motion-page-distance`（`32px`）。
-- 脚本与 CSS 单源联动：导航进度条与回顶阈值均从 CSS 变量读取实际时长/像素；目录高亮判定线读取 `html` 的 `scroll-padding-top`，与锚点落点保持一致。
-- **减少动态效果**：所有非必要动画置于 `prefers-reduced-motion: no-preference` 内；启用减少动效时停止平滑滚动、箭头位移与文档过渡（灯箱保留极短动画结束事件以完成关闭清理）。
+- **换页**：新旧内容同时淡变，顶栏固定，正文无纵向位移，后退先恢复滚动位置。同组分页横移 `--motion-page-distance`（`12px`），较旧页从右侧进入，较新页从左侧进入。
+- **共享标题**：首页及其分页与文章互跳时，两端标题均在视口内且未被模态框遮挡时，按字号比例缩放。换行或行宽变化时提前交接新旧画面，排版一致的缩小过渡在末段交接。
+- **主题**：只有实际明暗改变才做整页淡变，同色只更新模式与控件。连续操作以最后一次选择为准，换页前结束尚未完成的主题切换。
+- **浮层**：统一从上方 `--motion-panel-distance`（`4px`）淡入，关闭反向，互切时立即隐藏旧面板。进入用 `--ease-enter`，退出用 `--ease-exit`，颜色用 `--ease-ui`，进度条用 `--ease-progress`。
+- **进度条**：慢导航才显示，结束直接补满并淡出，无扫光。增长与分页独立计时。回顶按钮保留 `--motion-distance`（`8px`）与原滚动阈值。目录高亮判定线读取 `html` 的 `scroll-padding-top`，与锚点落点一致。
+- **减少动态效果**：取消平滑滚动、控件位移与文档动画。慢导航只显示静态提示，完成或取消后立即清除。灯箱保留极短动画结束事件以完成关闭清理。
+
+### 动效验收
+
+桌面 Chromium、iPhone Safari 与 Android Chrome 分别走查 5 次。覆盖深色首屏与返回、长短标题和分页、慢加载与取消、主题连点、手机浮层互切与软键盘、目录与回顶、灯箱中断以及减少动态效果。空白帧、错误主题帧、滚动跳位与残留遮罩均应为零。比较性能时固定设备、刷新率、文章、缓存和网络条件，记录首反馈时间与帧间隔，逐帧复查超过两个刷新周期的停顿。
 
 ## 5. 样式维护约定
 

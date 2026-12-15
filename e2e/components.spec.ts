@@ -178,8 +178,46 @@ test('生产搜索按需加载，关闭返回焦点，结果可进入文章并�
   await expect(page.locator('.intro h1')).toBeVisible();
   await page.locator('#search-btn').click();
   await expect(page.getByPlaceholder('搜索文章')).toBeFocused();
+  await expect(page.getByPlaceholder('搜索文章')).toHaveValue('');
+  await expect(page.locator('#search-status')).toBeHidden();
   expect(scripts).toHaveLength(1);
   expect(errors).toEqual([]);
+});
+
+test.describe('移动端换页快照', () => {
+  test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
+
+  test('长代码的独立样式延迟到达时，换页视口不变宽', async ({ page }) => {
+    await page.route('**/_astro/ec.*.css', async (route) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      await route.continue();
+    });
+    await page.goto('/');
+    const entry = await findEntry(page, LONG);
+    await page.evaluate(() => {
+      document.addEventListener('astro:after-swap', () => {
+        document.body.dataset.swapWidth = String(innerWidth);
+      }, { once: true });
+    });
+    await entry.click();
+    await expect(page.locator('body')).toHaveAttribute('data-swap-width', '375');
+    await expect(page.locator('html')).not.toHaveAttribute('data-astro-transition');
+  });
+
+  test('搜索索引加载期间换页，复用输入框并能继续搜索', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#search-btn').click();
+    const input = page.getByPlaceholder('搜索文章');
+    await expect(input).toBeFocused();
+    await input.evaluate(el => el.setAttribute('data-test-persist', 'true'));
+    await page.keyboard.press('Escape');
+    await page.locator('.entry h2 a').first().click();
+    await expect(page.locator('[data-post-title="post"]')).toBeVisible();
+    await page.locator('#search-btn').click();
+    await expect(input).toHaveAttribute('data-test-persist', 'true');
+    await input.fill('Pixel');
+    await expect(page.locator('#search-dialog a[href$="' + LONG + '"]').first()).toBeVisible();
+  });
 });
 
 test('搜索脚本失败显示重试，恢复后可搜索', async ({ page }) => {

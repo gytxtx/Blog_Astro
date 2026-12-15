@@ -30,8 +30,6 @@ body {
   line-height: var(--leading-body);
   -webkit-font-smoothing: antialiased;
   overflow-wrap: anywhere;
-  transition: background-color var(--motion-enter) var(--ease-ui),
-    color var(--motion-enter) var(--ease-ui);
 }
 
 body > main {
@@ -123,15 +121,11 @@ a:hover {
   transform: translate(-50%, 0);
 }
 
-/* 系统设置了减少动效：关掉平滑滚动与主题切换过渡 */
+/* 系统设置了减少动效：关掉平滑滚动 */
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  body {
-    transition: none;
   }
 }
 

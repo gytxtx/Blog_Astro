@@ -117,8 +117,27 @@
       background-color var(--motion-fast) var(--ease-ui);
   }
 
-  .toc-panel:not([hidden]) {
-    animation: vt-rise-in var(--motion-enter) var(--ease-enter) both;
+  @media (max-width: 1279px) {
+    .toc-panel {
+      transition: opacity var(--motion-panel-in) var(--ease-enter),
+        transform var(--motion-panel-in) var(--ease-enter),
+        display var(--motion-panel-in) allow-discrete;
+    }
+
+    .toc-panel[hidden] {
+      transition-duration: var(--motion-panel-out);
+      transition-timing-function: var(--ease-exit);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--motion-panel-distance)));
+    }
+
+    @starting-style {
+      .toc-panel:not([hidden]) {
+        opacity: 0;
+        transform: translateY(calc(-1 * var(--motion-panel-distance)));
+      }
+    }
   }
 }
 

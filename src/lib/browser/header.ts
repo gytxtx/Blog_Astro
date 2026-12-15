@@ -5,11 +5,14 @@ import { scrollTocItemIntoView } from './toc-tracking';
 import { BREAKPOINTS } from './breakpoints';
 
 const navOpen = () => !!document.querySelector('.site-header[data-nav-open]');
+const collapsedMenu = window.matchMedia(`(max-width: ${BREAKPOINTS.menu}px)`);
 function setNav(open: boolean) {
   const header = document.querySelector('.site-header');
   const button = document.getElementById('nav-btn');
   if (!header || !button) return;
   header.toggleAttribute('data-nav-open', open);
+  // display 离散过渡会保留退场面板，先让其中的链接退出键盘焦点顺序。
+  document.getElementById('site-nav')?.toggleAttribute('inert', !open && collapsedMenu.matches);
   button.setAttribute('aria-expanded', String(open));
   button.setAttribute('aria-label', open ? '关闭导航' : '打开导航');
 }
@@ -23,6 +26,7 @@ onPageLoad((root) => {
   const narrow = window.matchMedia(`(max-width: ${BREAKPOINTS.toc}px)`);
   const closeToc = (restoreFocus = false) => {
     if (!tocPanel || !tocButton) return;
+    tocPanel.inert = true;
     tocPanel.hidden = true;
     tocButton.setAttribute('aria-expanded', 'false');
     tocButton.setAttribute('aria-label', '打开目录');
@@ -33,6 +37,7 @@ onPageLoad((root) => {
       if (!tocPanel.hidden) { closeToc(true); return; }
       if (!narrow.matches) return;
       setNav(false);
+      tocPanel.inert = false;
       tocPanel.hidden = false;
       tocButton.setAttribute('aria-expanded', 'true');
       tocButton.setAttribute('aria-label', '关闭目录');
@@ -95,7 +100,7 @@ document.addEventListener('click', (event) => {
   if (navOpen() && (!target.closest('.site-header') || target.closest('#search-btn'))) setNav(false);
 });
 // 横竖屏跨过折叠断点后，菜单从收起状态开始，避免返回窄屏时意外遮挡正文。
-window.matchMedia(`(max-width: ${BREAKPOINTS.menu}px)`).addEventListener('change', () => setNav(false));
+collapsedMenu.addEventListener('change', () => setNav(false));
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || !navOpen()) return;
   setNav(false);

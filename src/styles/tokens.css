@@ -68,19 +68,23 @@
   --header-height: calc(var(--header-bar-height) + var(--safe-top) + 1px);
   --motion-fast: 180ms;
   --motion-enter: 250ms;
-  --motion-page: 320ms;
-  --motion-exit: 220ms;
-  --motion-fade: 120ms;
-  --motion-delay: 60ms;
-  --motion-sweep: 500ms;
+  --motion-fade: 160ms;
+  --motion-page: 200ms;
+  --motion-title: 320ms;
+  --motion-panel-in: 160ms;
+  --motion-panel-out: 120ms;
+  --motion-panel-distance: 4px;
   --motion-handoff: 100ms;
   --motion-handoff-late: 80ms;
-  /* 站内跳转进度条的节奏；navigation.ts 读取这三个令牌，不再自带毫秒。 */
+  /* 站内跳转进度条的节奏；navigation.ts 读取独立令牌，不再自带毫秒。 */
   --motion-progress-delay: 200ms; /* 这么快完成的跳转不闪进度条 */
+  --motion-progress-interval: 320ms;
+  --motion-progress-fill: 80ms;
+  --motion-progress-fade: 120ms;
   --motion-progress-step: 260ms;  /* 首段增长时长，其后每段加 --motion-progress-ramp */
   --motion-progress-ramp: 90ms;
   --motion-distance: 8px;
-  --motion-page-distance: 32px;
+  --motion-page-distance: 12px;
   --motion-nudge: 2px;
   --motion-arrow: 3px;
   --ease-ui: ease;

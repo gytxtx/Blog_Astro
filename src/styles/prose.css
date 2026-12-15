@@ -77,6 +77,11 @@
   border-radius: var(--radius-sm);
 }
 
+/* 代码块的独立样式可能晚于换页快照到达，先限制长行，避免撑宽手机视口。 */
+:where(.prose .expressive-code pre) {
+  overflow-x: auto;
+}
+
 .prose pre code {
   background: none;
   padding: 0;

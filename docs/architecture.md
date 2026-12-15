@@ -89,7 +89,7 @@ type Post = CollectionEntry<'blog'>
    - Sitemap 排除 `/blog/` 跳转页、纯分页地址（`/page/N/`、`/archive/YYYY/page/N/`）与重定向源地址，`lastmod` 由 `content-dates.mjs` 注入。
 4. **Giscus 评论**：配置位于 `src/lib/browser/giscus.ts`（`gytxtx/Blog_Comments`）。`data-mapping="specific"` 的 `data-term` 固定为 `'blog/' + postOgPath(post) + '/'`，沿用旧站路径以保留历史讨论串。HTTPS 生产环境自动加载本站自定义主题 `/giscus/{light|dark}.css`，本地 HTTP 预览回退到 Giscus 内置主题。
 5. **OG 分享图**：路径固定为 `/og/{postOgPath(post)}.png`（非文章页用 `/og/default.png`）。使用入库的 GB2312 字体子集（构建期零网络依赖）；Satori 默认 `content-box`，样式必须显式声明 `boxSizing: 'border-box'`。
-6. **Pagefind 搜索**：生产环境 `<head>` 保留 `/pagefind/pagefind-ui.css`（约 2.6 KB gzip，换取首次打开无样式闪烁）；JS 与 UI 由 `src/lib/browser/search-control.ts` 在首次打开搜索时按需加载，需保留加载状态、失败重试和关闭焦点恢复。索引脚本 `scripts/pagefind-index.mjs` 使用 `Intl.Segmenter` 预切中文词（与查询端一致），仅索引带 `data-pagefind-body` 的正文页。
+6. **Pagefind 搜索**：生产环境 `<head>` 保留 `/pagefind/pagefind-ui.css`（约 2.6 KB gzip，换取首次打开无样式闪烁）；JS 与 UI 由 `src/lib/browser/search-control.ts` 在首次打开搜索时按需加载。`#pagefind-search` 通过 `transition:persist` 复用实例，避免换页打断索引请求。换页清空查询，同页关闭后重开保留查询。需保留加载状态、失败重试和关闭焦点恢复。索引脚本 `scripts/pagefind-index.mjs` 使用 `Intl.Segmenter` 预切中文词（与查询端一致），仅索引带 `data-pagefind-body` 的正文页。
 7. **自托管字体**：`src/assets/fonts/` 存放裁剪后的 Noto Sans SC / Noto Serif SC 子集，构建时 `serif-subset.mjs` 按页面用字二次裁剪为 `/fonts/NotoSerifSC-Bold.woff2`。字体以 SIL OFL 1.1 分发，许可文件随 `public/fonts/` 发布，详见 [src/assets/fonts/README.md](../src/assets/fonts/README.md)。
 8. **浏览量统计（Cloudflare Workers）**：
    - `worker.mjs` 拦截 `/api/views.json`，其余请求转发给 `env.ASSETS`。

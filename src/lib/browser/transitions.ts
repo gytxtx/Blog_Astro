@@ -23,7 +23,7 @@ export const titleTransitionName = (slug: string) => `post-title-${slug}`;
  * 交接时刻和时长在 --vt-title-fade-*，由 setTitleScale 按排版和方向设置。
  * Astro 把多段动画拼成逗号分隔的长属性，各段属性要写全，否则短的那列会循环错位
  */
-const MORPH = { duration: 'var(--motion-page)', easing: 'var(--ease-enter)', delay: '0ms', fillMode: 'both' };
+const MORPH = { duration: 'var(--motion-title)', easing: 'var(--ease-enter)', delay: '0ms', fillMode: 'both' };
 const FADE = {
   duration: 'var(--vt-title-fade-duration, var(--motion-handoff))',
   easing: 'var(--ease-ui)',
@@ -135,7 +135,7 @@ export function setTitleScale() {
   // 只有排版一致的缩小过渡才延后交接；换行变化时尽早淡出错位的旧图。
   const lateHandoff = sameLines && scale < 1;
   root.setProperty('--vt-title-fade-delay', lateHandoff
-    ? 'max(0ms, calc(var(--motion-page) - var(--motion-handoff-late)))'
+    ? 'max(0ms, calc(var(--motion-title) - var(--motion-handoff-late)))'
     : '0ms');
   root.setProperty('--vt-title-fade-duration', lateHandoff
     ? 'var(--motion-handoff-late)'

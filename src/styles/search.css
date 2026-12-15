@@ -43,25 +43,39 @@
 
   #search-dialog,
   #search-dialog::backdrop {
-    transition: opacity var(--motion-enter) var(--ease-enter),
-      transform var(--motion-enter) var(--ease-enter),
-      overlay var(--motion-enter) allow-discrete,
-      display var(--motion-enter) allow-discrete;
+    transition: opacity var(--motion-panel-in) var(--ease-enter),
+      transform var(--motion-panel-in) var(--ease-enter),
+      overlay var(--motion-panel-in) allow-discrete,
+      display var(--motion-panel-in) allow-discrete;
+  }
+
+  #search-dialog:not([open]),
+  #search-dialog:not([open])::backdrop {
+    transition-duration: var(--motion-panel-out);
+    transition-timing-function: var(--ease-exit);
+    pointer-events: none;
   }
 
   #search-dialog:not([open]) {
     opacity: 0;
-    transform: translateY(calc(-1 * var(--motion-distance))) scale(0.98);
+    transform: translateY(calc(-1 * var(--motion-panel-distance)));
   }
 
   #search-dialog:not([open])::backdrop {
     opacity: 0;
   }
 
+  .site-header[data-nav-open] #search-dialog:not([open]),
+  .site-header:has(.toc-panel:not([hidden])) #search-dialog:not([open]),
+  .site-header[data-nav-open] #search-dialog:not([open])::backdrop,
+  .site-header:has(.toc-panel:not([hidden])) #search-dialog:not([open])::backdrop {
+    transition: none;
+  }
+
   @starting-style {
     #search-dialog[open] {
       opacity: 0;
-      transform: translateY(calc(-1 * var(--motion-distance))) scale(0.98);
+      transform: translateY(calc(-1 * var(--motion-panel-distance)));
     }
 
     #search-dialog[open]::backdrop {

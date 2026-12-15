@@ -77,7 +77,7 @@ const isActive = (item: (typeof nav)[number]) =>
     <div class="search-body">
       <p id="search-status" role="status" aria-live="polite"></p>
       <button class="ui-button" id="search-retry" type="button" hidden>重新加载搜索</button>
-      <div id="pagefind-search"></div>
+      <div id="pagefind-search" transition:persist="pagefind-search"></div>
     </div>
   </dialog>
 </header>
